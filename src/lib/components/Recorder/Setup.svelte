@@ -11,6 +11,7 @@
 
     import type { BlurIntensity } from '$lib/blurProcessor.js';
     import type { BubblePosition } from '$lib/bubbleGeometry.js';
+    import { m } from '$lib/paraglide/messages.js';
 
     import DockBand from './DockBand.svelte';
     import SharePlaceholder from './SharePlaceholder.svelte';
@@ -49,17 +50,17 @@
     const features = [
         {
             icon: ComputerScreenShareIcon,
-            text: 'Share a tab, window or screen, with your camera in a bubble'
+            text: m.setup_feature_share()
         },
-        { icon: ScissorIcon, text: 'Trim the slow bits on a timeline' },
-        { icon: Download04Icon, text: 'Export a .webm file to your downloads' }
+        { icon: ScissorIcon, text: m.setup_feature_trim() },
+        { icon: Download04Icon, text: m.setup_feature_export() }
     ];
 </script>
 
 {#snippet choose()}
     <div class="flex items-center" class:mt-2={firstVisit}>
         <Button variant="primary" size="lg" onclick={onchoose}>
-            <Icon icon={ComputerScreenShareIcon} />Choose what to share
+            <Icon icon={ComputerScreenShareIcon} />{m.setup_choose()}
         </Button>
     </div>
     {#if pickError}
@@ -68,14 +69,18 @@
 {/snippet}
 
 <div class="flex min-h-0 flex-1 flex-col">
-    <section data-section="stage" class="relative flex min-h-0 flex-1 bg-yd-sand">
+    <section
+        data-section="stage"
+        class="relative flex min-h-0 flex-1 bg-yd-sand"
+    >
         {#if firstVisit}
             <div class="flex w-115 shrink-0 flex-col gap-5.5 px-10 pt-10 pb-8">
-                <Pill class="self-start">First time here</Pill>
-                <h1 class="text-display text-balance">Record your screen, trim it, export it</h1>
+                <Pill class="self-start">{m.setup_first_visit_label()}</Pill>
+                <h1 class="text-display text-balance">
+                    {m.setup_first_visit_title()}
+                </h1>
                 <p class="text-lead text-yd-muted">
-                    Everything happens in this tab. Nothing is uploaded, and there's no account to
-                    make.
+                    {m.setup_first_visit_description()}
                 </p>
                 <ul class="flex flex-col gap-3">
                     {#each features as { icon, text } (text)}
@@ -88,14 +93,16 @@
                 {@render choose()}
             </div>
         {:else}
-            <div class="flex w-115 shrink-0 flex-col justify-center gap-4.5 p-10">
-                <h1 class="text-display text-balance">Ready when you are</h1>
+            <div
+                class="flex w-115 shrink-0 flex-col justify-center gap-4.5 p-10"
+            >
+                <h1 class="text-display text-balance">{m.setup_title()}</h1>
                 <p class="text-lead text-yd-muted">
-                    Check your mic, camera and blur below, then choose what to share.
+                    {m.setup_description()}
                 </p>
                 {@render choose()}
                 <p class="text-small text-yd-muted">
-                    Recording starts three seconds after you choose.
+                    {m.setup_countdown_note()}
                 </p>
             </div>
         {/if}

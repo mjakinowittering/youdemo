@@ -13,6 +13,7 @@
     import { Button } from '$lib/components/ui/button/index.js';
     import { Toggle } from '$lib/components/ui/toggle/index.js';
 
+    import { m } from '$lib/paraglide/messages.js';
     import { cn } from '$lib/utils.js';
 
     interface Props {
@@ -66,17 +67,23 @@
             'h-auto min-w-0 hover:bg-yd-card disabled:opacity-100 aria-pressed:bg-yd-ink aria-pressed:text-yd-card aria-pressed:hover:bg-yd-ink'
         )}
     >
-        <Icon icon={ScissorIcon} class="size-5" />{trimming ? 'Trimming' : 'Trim'}
+        <Icon icon={ScissorIcon} class="size-5" />{trimming
+            ? m.toolbar_trimming()
+            : m.toolbar_trim()}
     </Toggle>
     <div class="flex items-center gap-2">
-        <Button variant="ghost" disabled={disabled || !canUndo} onclick={onundo}>
-            <Icon icon={UndoIcon} />Undo
+        <Button
+            variant="ghost"
+            disabled={disabled || !canUndo}
+            onclick={onundo}
+        >
+            <Icon icon={UndoIcon} />{m.toolbar_undo()}
         </Button>
         <Button
             variant="ghost"
             size="icon"
             disabled={disabled || !canRedo}
-            aria-label="Redo"
+            aria-label={m.toolbar_redo()}
             onclick={onredo}
         >
             <Icon icon={RedoIcon} />
@@ -84,10 +91,14 @@
     </div>
     <span class="flex-1"></span>
     {#if trimming}
-        <p class="text-small font-semibold text-yd-ink">Select the frames to remove</p>
+        <p class="text-small font-semibold text-yd-ink">
+            {m.toolbar_select_note()}
+        </p>
         <span class="flex-1"></span>
         <Button variant="danger" disabled={!selection} onclick={onremove}>
-            <Icon icon={Delete02Icon} />{selection ? `Remove ${selection}` : 'Remove'}
+            <Icon icon={Delete02Icon} />{selection
+                ? m.toolbar_remove_selection({ selection })
+                : m.toolbar_remove()}
         </Button>
     {:else}
         <span class="flex-1"></span>
@@ -97,7 +108,7 @@
                 variant="ghost"
                 size="icon"
                 disabled={disabled || !canZoomOut}
-                aria-label="Zoom out"
+                aria-label={m.toolbar_zoom_out()}
                 onclick={onzoomout}
             >
                 <Icon icon={SearchMinusIcon} />
@@ -106,7 +117,7 @@
                 variant="ghost"
                 size="icon"
                 disabled={disabled || !canZoomIn}
-                aria-label="Zoom in"
+                aria-label={m.toolbar_zoom_in()}
                 onclick={onzoomin}
             >
                 <Icon icon={SearchAddIcon} />

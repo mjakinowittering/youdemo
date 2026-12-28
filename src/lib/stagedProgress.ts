@@ -20,7 +20,8 @@ export function stagedProgress<S extends string>(
         const to = isLast ? 1 : (start += weight / total);
         reporters[stage] = (fraction) => {
             const f = Math.min(1, Math.max(0, fraction));
-            const value = isLast && f === 1 ? 1 : Math.min(to, from + (to - from) * f);
+            const value =
+                isLast && f === 1 ? 1 : Math.min(to, from + (to - from) * f);
             if (value < last) return;
             last = value;
             report(value, stage);

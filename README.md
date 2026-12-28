@@ -37,70 +37,6 @@ Try [YouDemo](https://mjakinowittering.github.io/youdemo/) now!
 
 ---
 
-## Todo
-
-Things that would make YouDemo even better — contributions welcome.
-
-### Bugs
-
-#### Capture
-
-- [ ] **Handle blur failing to load** — if `createBlurProcessor` rejects (WASM
-      or model 404, no GPU or CPU delegate), the blur effect in `+page.svelte`
-      doesn't catch it: the loading overlay clears and Setup previews the raw
-      camera while the blur button still reads on. Then `startRecording`'s
-      `await blurReady` rethrows once the countdown ends, and the global
-      unhandled-rejection handler swaps in the `ErrorScreen`, so the take never
-      starts. Catch it in the effect, turn `blurOn` off and tell the user blur
-      isn't available. Because blur is a privacy control, the fix must never
-      record an unblurred background while the button says blur is on
-- [ ] **Investigate a slow Stop on long takes** — in the E2E fixtures, stopping
-      a six-minute take once took more than 10 s to show Review's "1 take, 06:00
-      in total" heading (`recordTake` in `e2e/fixtures/app.ts` gives up at 10
-      s); two reruns took 0.2 s and under the timeout. `stopRecording` in
-      `+page.svelte` switches to `review` at once, but the take only lands once
-      `stop()` in `recorder.ts` resolves — after `MediaRecorder` flushes and
-      `fixWebmDuration` reads the whole blob (~225 MB at 5 Mbps) into memory and
-      parses it. Until then Review shows no take. Reproduce first: record and
-      stop a six-minute take several times, logging Stop → Review and keeping a
-      trace when it is slow, then find which step stalls. Out of scope: the
-      export, which takes about half a second for the same take
-
-### Features
-
-#### Capture
-
-- [ ] **Recording resolution cap** — option to cap the recording resolution
-      (e.g. 1280×720) for smaller file sizes
-
-#### Editor
-
-- [ ] **Quick trim** — trim-to-highlight shortcut for the most common editing
-      workflow
-- [ ] **Graduate the frame strip in seconds** — `TimelineLabels.svelte` shows
-      three times under the strip (its start, its middle and the length after
-      cuts), worked out in `Editor.svelte`. Add a labelled tick every second of
-      effective time, so the scale stays continuous across cuts, at each zoom
-      level, rendering only the ticks in view as the frames already are
-      (`entriesInView` in `editorMath.ts`). Unit-test the tick maths in
-      `tests/editorMath.spec.ts`
-- [ ] **Investigate MP4 export** — export is WebM only: `videoStitcher.ts`
-      copies packets into a `WebMOutputFormat` file, and `exportFilename()` in
-      `utils.ts` ends in `.webm`. Mediabunny can also write MP4 and transcode
-      (its `Conversion`), so offering MP4 may be possible. Find out whether VP9
-      and Opus (what `recorder.ts` records) can be copied into an MP4 without
-      re-encoding, or whether the browser's WebCodecs must re-encode to H.264
-      and AAC, what that costs in time and quality on long takes, and where
-      support falls short across browsers. Decide whether it belongs beside the
-      lossless WebM or replaces it, and keep packet copying the default. Out of
-      scope: building it, and any ffmpeg/WASM transcoding
-
-#### Fun
-
-- [ ] **Easter eggs** — there should definitely be easter eggs
-
----
-
 ## The Story
 
 I'm a Product Manager. I build B2B SaaS applications for a living. I also
@@ -195,10 +131,11 @@ npm run format
 The app is built as a fully static site using `@sveltejs/adapter-static`.
 
 Every push to `main` deploys to GitHub Pages through
-`.github/workflows/build-and-deploy.yml`: it type-checks, tests, builds with
-`BASE_PATH` set to the Pages sub-path, and publishes `/build`. It can also be
-run by hand from the Actions tab. In the repo's Pages settings, set the source
-to **GitHub Actions**.
+`.github/workflows/deploy.yml`: it builds with `BASE_PATH` set to the Pages
+sub-path and publishes `/build`. It can also be run by hand from the Actions
+tab. Every pull request is linted, type-checked, tested and built by `ci.yml`,
+compared with the boards by `compare.yml`, and recorded end to end by `e2e.yml`.
+In the repo's Pages settings, set the source to **GitHub Actions**.
 
 To host it anywhere else, build it and serve the `/build` directory:
 
@@ -217,6 +154,8 @@ the domain root.
 - [TypeScript](https://www.typescriptlang.org/)
 - [Tailwind CSS v4](https://tailwindcss.com/)
 - [shadcn-svelte](https://www.shadcn-svelte.com/)
+- [Paraglide](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) — every
+  UI string, in `messages/en.json`
 - **Canvas + `MediaRecorder`** — recording, natively in the browser
 - [Mediabunny](https://mediabunny.dev) — combining clips and trimming by copying
   the recorded video, so exports lose no quality and take seconds (no server, no
@@ -230,3 +169,90 @@ the domain root.
   [Playwright](https://playwright.dev/) — stories compared pixel-for-pixel with
   the design boards, unit and component tests, and end-to-end export checks
 - Deployed to [GitHub Pages](https://pages.github.com/)
+
+---
+
+## Todo
+
+Things that would make YouDemo even better, contributions welcome.
+
+### Bugs
+
+#### Background blur
+
+- [ ] **Handle blur failing to load**: if `createBlurProcessor` rejects (WASM or
+      model 404, no GPU or CPU delegate), the blur effect in `+page.svelte`
+      doesn't catch it: the loading overlay clears and Setup previews the raw
+      camera while the blur button still reads on. Then `startRecording`'s
+      `await blurReady` rethrows once the countdown ends, and the global
+      unhandled-rejection handler swaps in the `ErrorScreen`, so the take never
+      starts. Catch it in the effect, turn `blurOn` off and tell the user blur
+      isn't available. Because blur is a privacy control, the fix must never
+      record an unblurred background while the button says blur is on
+
+#### Recording
+
+- [ ] **Investigate a slow Stop on long takes**: in the E2E fixtures, stopping a
+      six-minute take once took more than 10 s to show Review's "1 take, 06:00
+      in total" heading (`recordTake` in `e2e/fixtures/app.ts` gives up at 10
+      s); two reruns took 0.2 s and under the timeout. `stopRecording` in
+      `+page.svelte` switches to `review` at once, but the take only lands once
+      `stop()` in `recorder.ts` resolves, after `MediaRecorder` flushes and
+      `fixWebmDuration` reads the whole blob (~225 MB at 5 Mbps) into memory and
+      parses it. Until then Review shows no take. Reproduce first: record and
+      stop a six-minute take several times, logging Stop → Review and keeping a
+      trace when it is slow, then find which step stalls. Out of scope: the
+      export, which takes about half a second for the same take
+
+### Features
+
+#### Recording
+
+- [ ] **Recording resolution cap**: option to cap the recording resolution (e.g.
+      1280×720) for smaller file sizes
+
+#### Editor
+
+- [ ] **Quick trim**: trim-to-highlight shortcut for the most common editing
+      workflow
+- [ ] **Graduate the frame strip in seconds**: `TimelineLabels.svelte` shows
+      three times under the strip (its start, its middle and the length after
+      cuts), worked out in `Editor.svelte`. Add a labelled tick every second of
+      effective time, so the scale stays continuous across cuts, at each zoom
+      level, rendering only the ticks in view as the frames already are
+      (`entriesInView` in `editorMath.ts`). Unit-test the tick maths in
+      `src/tests/editorMath.spec.ts`
+- [ ] **Investigate MP4 export**: export is WebM only: `videoStitcher.ts` copies
+      packets into a `WebMOutputFormat` file, and `exportFilename()` in
+      `utils.ts` ends in `.webm`. Mediabunny can also write MP4 and transcode
+      (its `Conversion`), so offering MP4 may be possible. Find out whether VP9
+      and Opus (what `recorder.ts` records) can be copied into an MP4 without
+      re-encoding, or whether the browser's WebCodecs must re-encode to H.264
+      and AAC, what that costs in time and quality on long takes, and where
+      support falls short across browsers. Decide whether it belongs beside the
+      lossless WebM or replaces it, and keep packet copying the default. Out of
+      scope: building it, and any ffmpeg/WASM transcoding
+
+#### Testing
+
+- [ ] **Make the stories' accessibility checks enforcing**: lore's `storybook`
+      skill sets `a11y.test` to `'error'`, but `.storybook/preview.ts` still has
+      `'todo'`, because 12 stories fail their axe check with `'error'` (Card,
+      Progress, Timeline, Countdown and every Editor screen). Fix each, set it
+      to `'error'`, and drop the override from
+      `.claude/skills/storybook/project.md`
+
+#### Fun
+
+- [ ] **Easter eggs**: there should definitely be easter eggs
+
+### Manual testing
+
+#### Deployment
+
+- [ ] **Check the first deploy through lore's `deploy.yml`**: it replaced
+      `build-and-deploy.yml`. After the next release to `main`, open the Actions
+      tab and check the Deploy run passed, then open
+      https://mjakinowittering.github.io/youdemo/ and record, trim and export a
+      short take: background blur should load (its MediaPipe files are copied by
+      `postbuild`). Waits for the release to `main`

@@ -2,9 +2,19 @@
 // composited recording (recorder.ts) so the two can never drift apart. Sizes are a
 // fraction of frame height, so they agree at any resolution.
 
-export type BubblePosition = 'tl' | 'tr' | 'bl' | 'br' | 'tc' | 'rc' | 'bc' | 'lc';
+export type BubblePosition =
+    'tl' | 'tr' | 'bl' | 'br' | 'tc' | 'rc' | 'bc' | 'lc';
 
-export const BUBBLE_POSITIONS: BubblePosition[] = ['tl', 'tr', 'bl', 'br', 'tc', 'rc', 'bc', 'lc'];
+export const BUBBLE_POSITIONS: BubblePosition[] = [
+    'tl',
+    'tr',
+    'bl',
+    'br',
+    'tc',
+    'rc',
+    'bc',
+    'lc'
+];
 
 export const BUBBLE_FRAC = 0.18;
 export const PAD_FRAC = 0.025;
@@ -17,7 +27,10 @@ export interface Rect {
 }
 
 /** Top-left corner of the bubble at `pos` within `frame`. */
-export function bubbleCoords(pos: BubblePosition, frame: Rect): { x: number; y: number } {
+export function bubbleCoords(
+    pos: BubblePosition,
+    frame: Rect
+): { x: number; y: number } {
     const bubble = frame.h * BUBBLE_FRAC;
     const pad = frame.h * PAD_FRAC;
     const left = frame.x + pad;
@@ -79,8 +92,16 @@ export function previewSpot(
     inset: number
 ): { x: number; y: number } {
     const [v, hz] = ANCHORS[pos];
-    const xs = { l: inset, c: (frame.outerW - w) / 2, r: frame.innerW - w - inset };
-    const ys = { t: inset, c: (frame.outerH - h) / 2, b: frame.innerH - h - inset };
+    const xs = {
+        l: inset,
+        c: (frame.outerW - w) / 2,
+        r: frame.innerW - w - inset
+    };
+    const ys = {
+        t: inset,
+        c: (frame.outerH - h) / 2,
+        b: frame.innerH - h - inset
+    };
     return { x: xs[hz], y: ys[v] };
 }
 
@@ -89,14 +110,22 @@ export function previewSpot(
  * with a translate, so it doesn't depend on a measured size: a box that changes
  * size grows from its spot towards the middle of the frame.
  */
-export function previewSpotStyle(pos: BubblePosition, frame: FrameSize, inset: number): string {
+export function previewSpotStyle(
+    pos: BubblePosition,
+    frame: FrameSize,
+    inset: number
+): string {
     const [v, hz] = ANCHORS[pos];
     const across = {
         l: `left: ${inset}px`,
         c: `left: ${frame.outerW / 2}px`,
         r: `right: ${inset}px`
     };
-    const down = { t: `top: ${inset}px`, c: `top: ${frame.outerH / 2}px`, b: `bottom: ${inset}px` };
+    const down = {
+        t: `top: ${inset}px`,
+        c: `top: ${frame.outerH / 2}px`,
+        b: `bottom: ${inset}px`
+    };
     const shift = `translate: ${hz === 'c' ? '-50%' : '0'} ${v === 'c' ? '-50%' : '0'}`;
     return `${across[hz]}; ${down[v]}; ${shift}`;
 }
@@ -124,7 +153,10 @@ const STEPS: Record<string, [number, number]> = {
  * The spot an arrow key moves the bubble to: one step across the grid, over the
  * empty middle to the far side, staying put at an edge. Null for any other key.
  */
-export function nextSpot(pos: BubblePosition, key: string): BubblePosition | null {
+export function nextSpot(
+    pos: BubblePosition,
+    key: string
+): BubblePosition | null {
     const step = STEPS[key];
     if (!step) return null;
     let [col, row] = GRID[pos];
@@ -133,7 +165,11 @@ export function nextSpot(pos: BubblePosition, key: string): BubblePosition | nul
         row += step[1];
     } while (col === 1 && row === 1);
     if (col < 0 || col > 2 || row < 0 || row > 2) return pos;
-    return BUBBLE_POSITIONS.find((p) => GRID[p][0] === col && GRID[p][1] === row) ?? pos;
+    return (
+        BUBBLE_POSITIONS.find(
+            (p) => GRID[p][0] === col && GRID[p][1] === row
+        ) ?? pos
+    );
 }
 
 /**

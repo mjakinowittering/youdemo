@@ -5,6 +5,7 @@
     import MenuOptions from '$lib/components/MenuOptions.svelte';
 
     import { deviceStore } from '$lib/deviceStore.svelte.js';
+    import { m } from '$lib/paraglide/messages.js';
 
     import DockControl from './DockControl.svelte';
 
@@ -19,7 +20,7 @@
 
     let micLabel = $derived(
         micDevices.find((d) => d.deviceId === deviceStore.micDeviceId)?.label ||
-            'Default microphone'
+            m.mic_default_hint()
     );
 
     onMount(async () => {
@@ -34,10 +35,10 @@
 
 <DockControl
     icon={micMuted ? MicOff01Icon : Mic01Icon}
-    label={micMuted ? 'Muted' : 'Mic'}
+    label={micMuted ? m.mic_muted_label() : m.mic_on_label()}
     tone={micMuted ? 'off' : 'plain'}
-    action={micMuted ? 'Unmute microphone' : 'Mute microphone'}
-    menuLabel="Select microphone"
+    action={micMuted ? m.mic_unmute() : m.mic_mute()}
+    menuLabel={m.mic_menu_label()}
     tooltip={micLabel}
     {disabled}
     ontoggle={() => (micMuted = !micMuted)}
@@ -46,11 +47,11 @@
         <MenuOptions
             options={micDevices.map((d) => ({
                 value: d.deviceId,
-                label: d.label || 'Microphone'
+                label: d.label || m.mic_unnamed_label()
             }))}
             value={deviceStore.micDeviceId ?? undefined}
             onselect={(id) => (deviceStore.micDeviceId = id)}
-            empty="No microphones found"
+            empty={m.mic_none_label()}
         />
     {/snippet}
 </DockControl>

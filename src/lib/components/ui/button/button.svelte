@@ -1,5 +1,8 @@
 <script lang="ts" module>
-    import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
+    import type {
+        HTMLAnchorAttributes,
+        HTMLButtonAttributes
+    } from 'svelte/elements';
     import type { VariantProps } from 'tailwind-variants';
 
     import { cn, tv, type WithElementRef } from '$lib/utils.js';
@@ -29,7 +32,8 @@
                 lg: 'min-h-13 px-6 text-body font-bold',
                 icon: 'w-11 px-0',
                 // The round restore button on a cut marker
-                'icon-sm': 'size-[30px] min-h-[30px] rounded-full px-0 shadow-offset-press'
+                'icon-sm':
+                    'size-[30px] min-h-[30px] rounded-full px-0 shadow-offset-press'
             }
         },
         defaultVariants: {

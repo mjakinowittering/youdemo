@@ -2,7 +2,9 @@ import { SAMPLE_INTERVAL } from '../src/lib/editorMath';
 
 import { expect, test } from './fixtures/app';
 
-test('three takes open as one timeline, as long as all three together', async ({ app }) => {
+test('three takes open as one timeline, as long as all three together', async ({
+    app
+}) => {
     for (let i = 0; i < 3; i++) await app.recordTake(2);
     const takes = await app.readTakes(3);
     await app.openEditor();
@@ -13,7 +15,9 @@ test('three takes open as one timeline, as long as all three together', async ({
     expect(takes).toHaveLength(3);
 });
 
-test('cuts shorten the final duration and survive Back to review', async ({ app }) => {
+test('cuts shorten the final duration and survive Back to review', async ({
+    app
+}) => {
     await app.recordTake(4);
     await app.openEditor();
     const before = await app.finalDuration();
@@ -23,14 +27,18 @@ test('cuts shorten the final duration and survive Back to review', async ({ app 
     expect(after).toBeLessThan(before);
 
     await app.exportAndDownload();
-    await expect(app.page.getByText(/Saved youdemo-.*to your downloads/)).toBeVisible();
+    await expect(
+        app.page.getByText(/Saved youdemo-.*to your downloads/)
+    ).toBeVisible();
     await app.button('Back to review').click();
     await app.openEditor();
     expect(await app.finalDuration()).toBe(after);
     await expect(app.button(/^Restore cut, /)).toHaveCount(1);
 });
 
-test('Play plays the recording in real time, ended by the browser bar', async ({ app }) => {
+test('Play plays the recording in real time, ended by the browser bar', async ({
+    app
+}) => {
     const { page } = app;
     await app.chooseButton.click();
     await expect(app.stopButton).toBeVisible({ timeout: 10_000 });
@@ -41,16 +49,22 @@ test('Play plays the recording in real time, ended by the browser bar', async ({
     const video = page.getByLabel('Toggle play/pause').locator('video');
     await video.evaluate((v: HTMLVideoElement) => {
         (v as HTMLVideoElement & { seeks: number }).seeks = 0;
-        v.addEventListener('seeking', () => (v as HTMLVideoElement & { seeks: number }).seeks++);
+        v.addEventListener(
+            'seeking',
+            () => (v as HTMLVideoElement & { seeks: number }).seeks++
+        );
     });
     await app.button('Play', true).click();
     await expect
-        .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 3000 })
+        .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), {
+            timeout: 3000
+        })
         .toBeGreaterThan(1);
     // Playing, not crawling forward one seek at a time
     expect(
         await video.evaluate(
-            (v: HTMLVideoElement) => (v as HTMLVideoElement & { seeks: number }).seeks
+            (v: HTMLVideoElement) =>
+                (v as HTMLVideoElement & { seeks: number }).seeks
         )
     ).toBeLessThan(3);
 });
@@ -66,12 +80,16 @@ test('with the end cut, playback stops where the cut starts and Play starts over
     const video = page.getByLabel('Toggle play/pause').locator('video');
     await app.button('Play', true).click();
     await expect
-        .poll(() => video.evaluate((v: HTMLVideoElement) => v.paused), { timeout: 6000 })
+        .poll(() => video.evaluate((v: HTMLVideoElement) => v.paused), {
+            timeout: 6000
+        })
         .toBe(true);
     const stop = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
     expect(stop).toBeCloseTo((n - 5) * SAMPLE_INTERVAL, 1);
     await app.button('Play', true).click();
-    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeLessThan(1);
+    await expect
+        .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+        .toBeLessThan(1);
 });
 
 test('a cut can be undone, redone and restored', async ({ app }) => {

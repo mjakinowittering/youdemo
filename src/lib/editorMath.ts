@@ -4,6 +4,7 @@
  * sub-components consume these from `$derived`; the browser-bound orchestration
  * (video element, thumbnail generation, seeking) stays in the components.
  */
+
 import type { DeletedRange } from './types.js';
 
 /** One thing in the frame strip: a frame, or the marker where a cut was made. */
@@ -55,7 +56,11 @@ export function computeEffectiveDuration(
             deletedRanges.reduce(
                 (sum, r) =>
                     sum +
-                    Math.max(0, Math.min(r.endTime, videoDuration) - Math.max(0, r.startTime)),
+                    Math.max(
+                        0,
+                        Math.min(r.endTime, videoDuration) -
+                            Math.max(0, r.startTime)
+                    ),
                 0
             )
     );
@@ -98,7 +103,10 @@ export function effectiveToRawTime(
  * If `targetTime` lands inside a deleted span, snap it forward to the span's end
  * (the kept frame that follows). Pure — the caller performs the DOM seek.
  */
-export function resolveSeekTarget(targetTime: number, deletedRanges: DeletedRange[]): number {
+export function resolveSeekTarget(
+    targetTime: number,
+    deletedRanges: DeletedRange[]
+): number {
     for (const range of deletedRanges) {
         if (targetTime >= range.startTime && targetTime < range.endTime) {
             return range.endTime;
@@ -108,7 +116,10 @@ export function resolveSeekTarget(targetTime: number, deletedRanges: DeletedRang
 }
 
 /** Number of sample cells for a clip of the given duration. */
-export function computeCellCount(videoDuration: number, sampleInterval = SAMPLE_INTERVAL): number {
+export function computeCellCount(
+    videoDuration: number,
+    sampleInterval = SAMPLE_INTERVAL
+): number {
     return Number.isFinite(videoDuration) && videoDuration > 0
         ? Math.round(videoDuration / sampleInterval)
         : 0;
@@ -129,8 +140,13 @@ export function computeDeletedCells(
 }
 
 /** Original cell indices that survive (in order) after deletions. */
-export function computeVisibleCells(cellCount: number, deletedCells: Set<number>): number[] {
-    return Array.from({ length: cellCount }, (_, i) => i).filter((i) => !deletedCells.has(i));
+export function computeVisibleCells(
+    cellCount: number,
+    deletedCells: Set<number>
+): number[] {
+    return Array.from({ length: cellCount }, (_, i) => i).filter(
+        (i) => !deletedCells.has(i)
+    );
 }
 
 /**
@@ -162,11 +178,6 @@ export function cutReachesEnd(lastCell: number, cellCount: number): boolean {
 
 /** Seconds a frame of the strip stands for, most detailed first. */
 export const ZOOM_LEVELS = [0.2, 1, 5] as const;
-
-/** "0.2 s a frame" */
-export function zoomLabel(interval: number): string {
-    return `${interval} s a frame`;
-}
 
 // ── cut history ──────────────────────────────────────────────────────────────
 
@@ -226,7 +237,10 @@ export function addCut(history: CutHistory, range: DeletedRange): CutHistory {
     let merged = { ...range };
     const others: DeletedRange[] = [];
     for (const cut of currentCuts(history)) {
-        if (cut.startTime <= merged.endTime && cut.endTime >= merged.startTime) {
+        if (
+            cut.startTime <= merged.endTime &&
+            cut.endTime >= merged.startTime
+        ) {
             merged = {
                 startTime: Math.min(cut.startTime, merged.startTime),
                 endTime: Math.max(cut.endTime, merged.endTime)
@@ -286,7 +300,11 @@ export function stripLayout(
 ): { entries: StripEntry[]; width: number } {
     const entries: StripEntry[] = [];
     const sorted = [...cuts].sort((a, b) => a.startTime - b.startTime);
-    const deleted = computeDeletedCells(computeCellCount(duration, interval), sorted, interval);
+    const deleted = computeDeletedCells(
+        computeCellCount(duration, interval),
+        sorted,
+        interval
+    );
     let next = 0;
     let x = 0;
     const markCutsBefore = (time: number) => {
@@ -329,13 +347,16 @@ export function entriesInView(
 ): StripEntry[] {
     return entries.filter(
         (e) =>
-            e.x + (e.kind === 'frame' ? CELL_WIDTH : CUT_STRIDE) >= offset - slack &&
-            e.x <= offset + width + slack
+            e.x + (e.kind === 'frame' ? CELL_WIDTH : CUT_STRIDE) >=
+                offset - slack && e.x <= offset + width + slack
     );
 }
 
 /** The frame showing at raw time `time`: the last one starting at or before it. */
-export function frameAt(entries: StripEntry[], time: number): StripEntry | undefined {
+export function frameAt(
+    entries: StripEntry[],
+    time: number
+): StripEntry | undefined {
     let found: StripEntry | undefined;
     for (const e of entries) {
         if (e.kind !== 'frame') continue;
@@ -356,14 +377,25 @@ export function overviewGeometry(
     cuts: DeletedRange[],
     duration: number,
     currentTime: number
-): { windowStart: number; windowWidth: number; cuts: number[]; playhead: number } {
+): {
+    windowStart: number;
+    windowWidth: number;
+    cuts: number[];
+    playhead: number;
+} {
     const kept = computeEffectiveDuration(duration, cuts);
     const pct = (t: number) => (kept > 0 ? (100 * t) / kept : 0);
-    const windowWidth = stripWidth > 0 ? Math.min(100, (100 * viewWidth) / stripWidth) : 100;
+    const windowWidth =
+        stripWidth > 0 ? Math.min(100, (100 * viewWidth) / stripWidth) : 100;
     return {
-        windowStart: stripWidth > 0 ? Math.min(100 - windowWidth, (100 * offset) / stripWidth) : 0,
+        windowStart:
+            stripWidth > 0
+                ? Math.min(100 - windowWidth, (100 * offset) / stripWidth)
+                : 0,
         windowWidth,
-        cuts: cuts.map((c) => pct(computeEffectiveCurrentTime(c.startTime, cuts))),
+        cuts: cuts.map((c) =>
+            pct(computeEffectiveCurrentTime(c.startTime, cuts))
+        ),
         playhead: pct(computeEffectiveCurrentTime(currentTime, cuts))
     };
 }
@@ -379,7 +411,8 @@ export function videoFit(
     boxWidth: number,
     boxHeight: number
 ): 'cover' | 'contain' {
-    if (!videoWidth || !videoHeight || !boxWidth || !boxHeight) return 'contain';
+    if (!videoWidth || !videoHeight || !boxWidth || !boxHeight)
+        return 'contain';
     const mismatch = videoWidth / videoHeight / (boxWidth / boxHeight);
     return Math.abs(mismatch - 1) < 0.01 ? 'cover' : 'contain';
 }

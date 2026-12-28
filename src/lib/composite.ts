@@ -4,7 +4,11 @@
  * OffscreenCanvas) and the recorder's main-thread fallback (<video> elements),
  * so the two can't drift.
  */
-import { BUBBLE_FRAC, bubbleCoords, type BubblePosition } from './bubbleGeometry.js';
+import {
+    BUBBLE_FRAC,
+    bubbleCoords,
+    type BubblePosition
+} from './bubbleGeometry.js';
 import type { Margins } from './windowCrop.js';
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -67,7 +71,12 @@ export function drawComposite(
     if (!webcam || !bubble) return;
 
     const d = bubble.canvas.width;
-    const { x, y } = bubbleCoords(position, { x: 0, y: 0, w: width, h: height });
+    const { x, y } = bubbleCoords(position, {
+        x: 0,
+        y: 0,
+        w: width,
+        h: height
+    });
 
     // Centre-crop the webcam frame to a square — matches the preview's object-cover.
     const side = Math.min(webcam.width, webcam.height);

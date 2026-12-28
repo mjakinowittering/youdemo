@@ -93,5 +93,7 @@
             </div>
         {/snippet}
     </Tooltip.Trigger>
-    <Tooltip.Content class={tooltipClass} arrowClasses="hidden">{tooltip}</Tooltip.Content>
+    <Tooltip.Content class={tooltipClass} arrowClasses="hidden"
+        >{tooltip}</Tooltip.Content
+    >
 </Tooltip.Root>

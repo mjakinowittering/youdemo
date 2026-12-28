@@ -5,9 +5,10 @@
  * the only place a title string is spelled out — no component writes
  * `document.title` itself.
  */
+import { m } from '$lib/paraglide/messages.js';
 import type { AppState, EditorPhase } from '$lib/types.js';
 
-export const APP_NAME = 'YouDemo';
+export const APP_NAME = m.app_name();
 
 export interface TitleContext {
     /** Pre-empts the state machine, matching the `hasError` branch in `+page`. */
@@ -36,7 +37,7 @@ export function formatElapsed(totalSeconds: number): string {
 
 /** `'Editing'` → `'Editing | YouDemo'`. */
 function suffixed(text: string): string {
-    return `${text} | ${APP_NAME}`;
+    return m.title_suffixed({ text, app: APP_NAME });
 }
 
 export function titleFor(state: AppState, ctx: TitleContext = {}): string {
@@ -49,23 +50,27 @@ export function titleFor(state: AppState, ctx: TitleContext = {}): string {
         exported = false
     } = ctx;
 
-    if (hasError) return suffixed('Something went wrong');
+    if (hasError) return suffixed(m.title_error());
 
     switch (state) {
         case 'check':
-            return suffixed('Checking browser…');
+            return suffixed(m.title_check());
         case 'setup':
-            return suffixed('Ready to record');
+            return suffixed(m.title_setup());
         case 'countdown':
             // The number leads, so it survives a truncated tab
             return suffixed(`${count}`);
         case 'recording':
-            return suffixed(`● REC ${formatElapsed(elapsed)}`);
+            return suffixed(
+                m.title_recording({ elapsed: formatElapsed(elapsed) })
+            );
         case 'review':
-            return suffixed('Review recording');
+            return suffixed(m.title_review());
         case 'editor':
-            if (phase === 'joining') return suffixed(`Joining takes… ${progress}%`);
-            if (phase === 'exporting') return suffixed(`Exporting… ${progress}%`);
-            return suffixed(exported ? 'Exported' : 'Editing');
+            if (phase === 'joining')
+                return suffixed(m.title_joining({ progress }));
+            if (phase === 'exporting')
+                return suffixed(m.title_exporting({ progress }));
+            return suffixed(exported ? m.title_exported() : m.title_editing());
     }
 }

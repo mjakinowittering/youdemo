@@ -1,0 +1,40 @@
+# Holds every pull request to the approved boards in docs/design/reference/,
+# with npm run compare (the design-reference skill). Passes while the manifest
+# has no boards. Managed by lore; beside the stack's ci.yml, so the two run at
+# once and report apart.
+name: Compare
+
+# Pull requests only: on push too, a branch with an open PR would run twice on
+# one commit, and the run cancelled below would mark that commit as failing.
+on:
+    pull_request:
+
+concurrency:
+    group: compare-${{ github.head_ref }}
+    cancel-in-progress: true
+
+jobs:
+    compare:
+        name: Compare boards
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: lts/*
+                  cache: npm
+            - run: npm ci
+            - run: npx playwright install chromium
+              timeout-minutes: 5
+            # Builds what the boards need, then compares each with it
+            - run: npm run compare
+              timeout-minutes: 15
+            # board | build | diff, side by side, for each board that failed
+            - if: failure()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: compare
+                  path: .compare/
+                  # The action skips a path starting with a dot unless told
+                  include-hidden-files: true
+                  retention-days: 7

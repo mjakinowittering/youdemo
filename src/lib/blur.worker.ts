@@ -75,7 +75,11 @@ function maskPainter(gl: WebGL2RenderingContext): (mask: WebGLTexture) => void {
     const corners = gl.createVertexArray();
     gl.bindVertexArray(corners);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+        gl.STATIC_DRAW
+    );
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(array);
@@ -106,21 +110,34 @@ function maskPainter(gl: WebGL2RenderingContext): (mask: WebGLTexture) => void {
         gl.bindVertexArray(before.array);
         gl.useProgram(before.program);
         gl.bindFramebuffer(gl.FRAMEBUFFER, before.framebuffer);
-        gl.viewport(before.viewport[0], before.viewport[1], before.viewport[2], before.viewport[3]);
+        gl.viewport(
+            before.viewport[0],
+            before.viewport[1],
+            before.viewport[2],
+            before.viewport[3]
+        );
         if (before.blend) gl.enable(gl.BLEND);
         if (before.scissor) gl.enable(gl.SCISSOR_TEST);
     };
 }
 
-async function run(message: Extract<BlurMessage, { type: 'start' }>): Promise<void> {
+async function run(
+    message: Extract<BlurMessage, { type: 'start' }>
+): Promise<void> {
     // Ours first, with alpha: the mask is drawn into it. MediaPipe then gets
     // this same context when it asks the canvas for one.
     const maskCanvas = new OffscreenCanvas(2, 2);
-    const gl = maskCanvas.getContext('webgl2', { alpha: true, antialias: false });
+    const gl = maskCanvas.getContext('webgl2', {
+        alpha: true,
+        antialias: false
+    });
     if (!gl) throw new Error('WebGL 2 is not available in a Worker');
 
     // The module build of the runtime: a module Worker has no importScripts
-    const vision = await FilesetResolver.forVisionTasks(`${message.assets}/mediapipe/wasm`, true);
+    const vision = await FilesetResolver.forVisionTasks(
+        `${message.assets}/mediapipe/wasm`,
+        true
+    );
     const segmenter = await ImageSegmenter.createFromOptions(vision, {
         baseOptions: {
             modelAssetPath: `${message.assets}/mediapipe/models/selfie_segmenter.tflite`,
@@ -183,7 +200,10 @@ async function run(message: Extract<BlurMessage, { type: 'start' }>): Promise<vo
             result.close();
         });
         if (drawn) {
-            const blurred = new VideoFrame(out, { timestamp: frame.timestamp, alpha: 'discard' });
+            const blurred = new VideoFrame(out, {
+                timestamp: frame.timestamp,
+                alpha: 'discard'
+            });
             writer.write(blurred).catch(() => blurred.close());
         }
         frame.close();

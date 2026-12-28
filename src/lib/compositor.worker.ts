@@ -75,7 +75,9 @@ function drawFrame(): void {
 }
 
 // One frame of the recording per screen frame, as it arrives
-async function drawScreenFrames(reader: ReadableStreamDefaultReader<VideoFrame>): Promise<void> {
+async function drawScreenFrames(
+    reader: ReadableStreamDefaultReader<VideoFrame>
+): Promise<void> {
     for (;;) {
         const { done, value } = await reader.read();
         if (done) return;
@@ -87,7 +89,9 @@ async function drawScreenFrames(reader: ReadableStreamDefaultReader<VideoFrame>)
 }
 
 // The webcam only updates the bubble's picture; the screen sets the pace
-async function keepWebcamFrames(reader: ReadableStreamDefaultReader<VideoFrame>): Promise<void> {
+async function keepWebcamFrames(
+    reader: ReadableStreamDefaultReader<VideoFrame>
+): Promise<void> {
     for (;;) {
         const { done, value } = await reader.read();
         if (done) return;
@@ -99,18 +103,21 @@ async function keepWebcamFrames(reader: ReadableStreamDefaultReader<VideoFrame>)
 scope.onmessage = ({ data }) => {
     if (data.type === 'margins') margins = data.margins;
     else if (data.type === 'camEnabled') camEnabled = data.camEnabled;
-    else if (data.type === 'bubblePosition') bubblePosition = data.bubblePosition;
+    else if (data.type === 'bubblePosition')
+        bubblePosition = data.bubblePosition;
     else {
         canvas = new OffscreenCanvas(data.width, data.height);
         ctx = canvas.getContext('2d', { alpha: false });
-        if (data.webcam) bubble = createBubble(new OffscreenCanvas(2, 2), data.height);
+        if (data.webcam)
+            bubble = createBubble(new OffscreenCanvas(2, 2), data.height);
         writer = data.output.getWriter();
         ({ margins, camEnabled, bubblePosition } = data);
         lastScreen = data.firstScreen;
         lastScreenAt = performance.now();
         // Either stream ends with its track; the timer below draws on
         drawScreenFrames(data.screen.getReader()).catch(() => {});
-        if (data.webcam) keepWebcamFrames(data.webcam.getReader()).catch(() => {});
+        if (data.webcam)
+            keepWebcamFrames(data.webcam.getReader()).catch(() => {});
         // While the screen is still it sends nothing, and the bubble has to keep
         // moving: then this timer draws, until a screen frame arrives
         const { frameMs, quietMs } = data;

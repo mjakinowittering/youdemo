@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path, { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
@@ -9,7 +10,9 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
 const dirname =
-    typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+    typeof __dirname !== 'undefined'
+        ? __dirname
+        : path.dirname(fileURLToPath(import.meta.url));
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 
@@ -27,7 +30,9 @@ function vendoredWasmDevPlugin() {
                     const filename = (req.url ?? '').replace(/^\//, '');
                     if (!filename) return next();
                     try {
-                        const content = readFileSync(resolve(`${dir}/${filename}`));
+                        const content = readFileSync(
+                            resolve(`${dir}/${filename}`)
+                        );
                         res.setHeader(
                             'Content-Type',
                             filename.endsWith('.wasm')
@@ -44,7 +49,17 @@ function vendoredWasmDevPlugin() {
     };
 }
 export default defineConfig({
-    plugins: [tailwindcss(), sveltekit(), vendoredWasmDevPlugin()],
+    plugins: [
+        tailwindcss(),
+        sveltekit(),
+        vendoredWasmDevPlugin(),
+        paraglideVitePlugin({
+            project: './project.inlang',
+            outdir: './src/lib/paraglide',
+            strategy: ['baseLocale'],
+            emitTsDeclarations: true
+        })
+    ],
     // The compositor and blur Workers are module workers, in dev and in the build
     worker: { format: 'es' },
     test: {
@@ -75,7 +90,7 @@ export default defineConfig({
                 test: {
                     name: 'server',
                     environment: 'node',
-                    include: ['tests/**/*.{test,spec}.{js,ts}', 'src/**/*.{test,spec}.{js,ts}'],
+                    include: ['src/**/*.{test,spec}.{js,ts}'],
                     exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
                 }
             },

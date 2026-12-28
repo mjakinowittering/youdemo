@@ -6,6 +6,7 @@
     import { Button } from '$lib/components/ui/button/index.js';
 
     import type { BlurIntensity } from '$lib/blurProcessor.js';
+    import { m } from '$lib/paraglide/messages.js';
     import { formatElapsed } from '$lib/titles.js';
     import { cn, srcObject } from '$lib/utils.js';
 
@@ -40,20 +41,31 @@
     // letterboxed: as wide as drawn (820), or as tall (461) for a narrower one
     let videoWidth = $state(0);
     let videoHeight = $state(0);
-    const aspect = $derived(videoWidth && videoHeight ? videoWidth / videoHeight : null);
+    const aspect = $derived(
+        videoWidth && videoHeight ? videoWidth / videoHeight : null
+    );
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
-    <section data-section="stage" class="relative flex min-h-0 flex-1 bg-yd-sand">
-        <div class="flex flex-1 flex-col items-center justify-center gap-4.5 p-6">
+    <section
+        data-section="stage"
+        class="relative flex min-h-0 flex-1 bg-yd-sand"
+    >
+        <div
+            class="flex flex-1 flex-col items-center justify-center gap-4.5 p-6"
+        >
             <div class="flex w-205 max-w-full items-center gap-3.5">
                 <Pill variant="rec"
-                    >REC<span class="tracking-normal">{formatElapsed(elapsed)}</span></Pill
+                    >{m.recording_rec_label()}<span class="tracking-normal"
+                        >{formatElapsed(elapsed)}</span
+                    ></Pill
                 >
-                <span class="text-small text-yd-muted">Take {take}</span>
+                <span class="text-small text-yd-muted"
+                    >{m.recording_take_label({ take })}</span
+                >
                 <span class="flex-1"></span>
                 <span class="text-small text-yd-muted">
-                    Stopping the share in Chrome also ends the take
+                    {m.recording_share_note()}
                 </span>
             </div>
             <div
@@ -73,16 +85,19 @@
                         playsinline
                         bind:videoWidth
                         bind:videoHeight
-                        aria-label="Live recording preview"
+                        aria-label={m.recording_preview_label()}
                         class="size-full object-cover"
                     ></video>
                 {:else}
                     <!-- Sized as the frame drawn, outline and all -->
-                    <div class="h-115.25 w-205 bg-yd-rule" data-compare-mask></div>
+                    <div
+                        class="h-115.25 w-205 bg-yd-rule"
+                        data-compare-mask
+                    ></div>
                 {/if}
             </div>
             <Button variant="danger" size="lg" onclick={onstop}>
-                <Icon icon={StopIcon} />Stop recording
+                <Icon icon={StopIcon} />{m.recording_stop()}
             </Button>
         </div>
     </section>

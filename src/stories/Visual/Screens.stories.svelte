@@ -42,9 +42,23 @@
         canZoomIn: false,
         canZoomOut: true,
         selection: '',
-        overview: { windowStart: 14, windowWidth: 16, cuts: [22], playhead: 21 },
+        overview: {
+            windowStart: 14,
+            windowWidth: 16,
+            cuts: [22],
+            playhead: 21
+        },
         strip: fixtureStrip([
-            ...(['frame', 'frame', 'frame', 'frame', 'cut', 'frame', 'frame', 'current'] as const),
+            ...([
+                'frame',
+                'frame',
+                'frame',
+                'frame',
+                'cut',
+                'frame',
+                'frame',
+                'current'
+            ] as const),
             ...Array.from({ length: 8 }, () => 'frame' as const)
         ]),
         labels: { start: '00:12', middle: '00:15', end: '01:18 after cuts' },
@@ -75,15 +89,38 @@
         onconfirmnewrecording: noop
     };
     const trimmingStrip = fixtureStrip([
-        ...(['frame', 'frame', 'frame', 'frame', 'cut', 'frame', 'frame', 'current'] as const),
-        ...(['frame', 'frame', 'marked', 'marked', 'marked', 'frame', 'frame', 'frame'] as const)
+        ...([
+            'frame',
+            'frame',
+            'frame',
+            'frame',
+            'cut',
+            'frame',
+            'frame',
+            'current'
+        ] as const),
+        ...([
+            'frame',
+            'frame',
+            'marked',
+            'marked',
+            'marked',
+            'frame',
+            'frame',
+            'frame'
+        ] as const)
     ]);
 </script>
 
 <Story name="Phone not supported">
     {#snippet template()}
         <ScreenFrame width={390} height={844}>
-            <BrowserCheck onpass={noop} hasScreenCapture={false} {url} shareable />
+            <BrowserCheck
+                onpass={noop}
+                hasScreenCapture={false}
+                {url}
+                shareable
+            />
         </ScreenFrame>
     {/snippet}
 </Story>
@@ -189,7 +226,10 @@
 
 {#snippet video()}
     <!-- Stands in for the video, sized as drawn -->
-    <div class="absolute top-0 left-0 h-75 w-133.25 bg-yd-rule" data-compare-mask></div>
+    <div
+        class="absolute top-0 left-0 h-75 w-133.25 bg-yd-rule"
+        data-compare-mask
+    ></div>
 {/snippet}
 
 <Story name="Editor joining takes">
@@ -218,7 +258,13 @@
 <Story name="Editor trimming">
     {#snippet template()}
         <ScreenFrame height={960}>
-            <EditorView {...editor} trimming selection="0.6 s" strip={trimmingStrip} {video} />
+            <EditorView
+                {...editor}
+                trimming
+                selection="0.6 s"
+                strip={trimmingStrip}
+                {video}
+            />
         </ScreenFrame>
     {/snippet}
 </Story>

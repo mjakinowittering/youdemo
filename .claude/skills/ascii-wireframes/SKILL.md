@@ -1,99 +1,128 @@
 ---
-description: Draw ASCII wireframes of UI changes, and sequence diagrams of data flows, for the user to approve before anything is built. Load before planning or building any change a user will see (a new screen, component, state, or a moved control) and whenever a flow crosses +page.svelte, recorder.ts, OPFS and export — or when the user asks to "see it", for a wireframe, a mock-up or a diagram.
 name: ascii-wireframes
+description: >-
+    Draw ASCII wireframes of UI changes, and sequence diagrams of data flows,
+    for the user to approve before anything is built. Load before planning or
+    building any change a user will see (a new screen, component, state, or a
+    moved control), whenever a flow crosses several modules, or when the user
+    asks to "see it", for a wireframe, a mock-up or a diagram.
 ---
 
 # ASCII wireframes
 
 The user reads a wireframe faster than a paragraph, and one drawing catches a
-misunderstanding that three rounds of prose miss. **Draw first, build second:** any
-change a user will see gets a wireframe the user has approved before its code is
-written. When feedback on a built screen changes the layout, redraw before rebuilding.
+misunderstanding that three rounds of prose miss. **Draw first, build second:**
+any change a user will see gets a wireframe the user has approved before its
+code is written. When feedback on a built screen changes the layout, redraw
+before rebuilding.
 
-They're often read in the VS Code chat panel, where only plain ASCII is reliably one
-column wide: box-drawing characters (`- | +` drawn as their Unicode cousins) render
-narrower than letters, and symbol glyphs render wider or narrower again, so a row
-containing any of them drifts out of line. **Draw with printable ASCII only.**
+An approved board in `docs/design/reference/` already is the drawing: point at
+it instead of redrawing (`design-reference`). A wireframe is for what no board
+covers yet.
+
+If `project.md` sits beside this file, read it: it lists the states this
+project's screens go through, and the screen where shared parts are hardest to
+fit.
+
+They're often read in the VS Code chat panel, where only plain ASCII is reliably
+one column wide: box-drawing characters render narrower than letters, and symbol
+glyphs render wider or narrower again, so a row containing any of them drifts
+out of line. **Draw with printable ASCII only.**
 
 ## What to draw
 
-- **Every state, not just the happy one.** The state machine (`app-shell`) is where
-  the surprise hides:
-    - `check` — the blocking phone screen and the limited one ("Continue without
-      them")
-    - Setup on a first visit and returning; camera off; blur on
-    - the countdown, and Recording with its REC pill
-    - Review with the share live and ended, and its discard dialog
-    - the Editor joining, at rest, trimming with a selection, exporting,
-      exported and failed, and its dialogs
-    - the crash-recovery entry, which skips Setup and lands in the Editor
-- **Before and after** for a change to something that exists. Label them `BEFORE` /
-  `AFTER`.
-- **The neighbours.** Draw enough of what surrounds the change (the header, the
-  dock, the frame strip) to show where it sits and what it pushes aside. Where a
-  thing lives is as much the design as how it looks.
-- **Real copy and real icons.** Copy lives inline in each component — use the actual
-  strings ("Choose what to share", "Export didn't finish"), never lorem ipsum. Name an icon
-  with a short ASCII word in brackets (`[mic]`, `[trash]`, `[x]`), and name the
-  **Hugeicons** icon in a note underneath (`MicOff01Icon`, `Delete02Icon`).
-- **Every screen it touches.** A shared component gets drawn where it's hardest to
-  fit — usually Setup with the dock and webcam bubble at a narrow width, or the
-  Editor's frame strip.
+- **Every state, not just the happy one**: empty, loading, error, disabled, and
+  whatever states the feature doc lists. They are where the surprise hides.
+- **Before and after** for a change to something that exists. Label them
+  `BEFORE` / `AFTER`.
+- **The neighbours.** Draw enough of what surrounds the change to show where it
+  sits and what it pushes aside. Where a thing lives is as much the design as
+  how it looks.
+- **Real copy and real icons.** Use the actual strings from `messages/en.json`,
+  never lorem ipsum. Name an icon with a short ASCII word in brackets
+  (`[refresh]`, `[trash]`, `[x]`), and name the real icon in a note underneath.
+- **Every screen it touches.** A shared part gets drawn where it's hardest to
+  fit.
 
 ## How to draw
 
-- Put each wireframe in a fenced code block with no language.
-- Borders are `+` for corners and junctions, `-` across and `|` down. Buttons are
-  `[ Label ]`, an icon button is `[x]`, a dropdown is `[ Value  v ]`, a button with a
-  chevron is `[ [mic] | v ]`, a selected item is `*` and an ellipsis is `...`.
-- No character outside printable ASCII anywhere in the block: no box-drawing, arrows,
-  ticks, ellipsis glyphs or emoji, in the drawing or its labels.
-- Keep a width of about 90 columns or less; every row of a box ends in the same column.
-- **Check the widths before you show it** — counting by eye drifts. Write the drawings
-  to a scratch file and print each row's length:
-  `awk '{ printf "%3d %s\n", length($0), $0 }' wireframe.txt`. Every row of one box
-  must print the same number; fix any that doesn't, then paste the checked text.
-- Put notes **below** the drawing, as plain bullets. Never write annotations inside
-  the boxes, or a note wide enough to break the alignment.
-- One region per drawing. The header, the stage and the dock are
-  separate drawings.
+Each wireframe goes in a fenced code block with no language, about 90 columns
+wide or less, one region per drawing.
+
+### Vocabulary
+
+| Element                | Draw as                                              |
+| ---------------------- | ---------------------------------------------------- |
+| box border             | `+` corners and junctions, `-` across, `\|` down     |
+| separator inside a box | `\|  ------  \|`, inset so it isn't read as a border |
+| button                 | `[ Label ]`                                          |
+| icon / icon button     | `[folder]`, `[x]` (the real icon named in the notes) |
+| text input             | `[ placeholder... ]`                                 |
+| dropdown               | `[ Value  v ]`                                       |
+| radio                  | `(*) Chosen   ( ) Other`                             |
+| checkbox               | `[*] Checked  [ ] Not`                               |
+| switch                 | `[ o]` on, `[o ]` off (say so in the notes)          |
+| copy too long to fit   | cut it with `...` inside the box                     |
+
+### Do
+
+- Close every row of a box in the **same column**, the inner separators
+  included.
+- Say what is **new** in the notes below, or draw `BEFORE` and `AFTER`.
+- Check the drawing before you show it (see **Checks**), and paste the checked
+  text, not a retyped copy.
+
+### Don't
+
+- **Any character outside printable ASCII**: no box-drawing, radio or checkbox
+  glyphs, arrows, ticks, `…` or emoji.
+- **Labels beside the box.** Put every note below the drawing as a plain bullet,
+  so the reader can tell which parts are UI.
+- **Notes inside the box.** A box shows what the user sees, and nothing else.
+- **Count widths by eye.** It drifts every time.
+
+```
+Don't                                Do
+
+| Volume             |               | Volume             |
+| (*) Effects        |               | (*) Effects        |
+| ------------  |  new               |  ----------------  |
+| Shake         [ o] |               | Shake         [ o] |
+
+                                     - New: the separator between sections.
+```
+
+### Checks
+
+Write the drawings to a scratch file and run both checks before pasting them:
+
+- `awk '{ printf "%3d %s\n", length($0), $0 }' wireframe.txt`: every row of one
+  box must print the same number.
+- `grep -nP '[^\x20-\x7e]' wireframe.txt`: must print nothing.
 
 ## Sequence diagrams for data flows
 
-When the work moves a recording between `+page.svelte`, `recorder.ts`, OPFS and the
-stitcher, draw the sequence as well, and **name the data types**.
+When the work moves data between several modules (components, stores, workers,
+storage, the network), draw the sequence as well, and **name the data types**.
 
-1. First, list each piece of data as a table: where it lives, the shape
-   (`MediaStream`, `Blob`, `Blob[]`, `DeletedRange[]`) and what it is handed to.
-2. Then one diagram per path: participants across the top, arrows down the page, the
-   payload written on each arrow. Draw the failure path as well as the success path —
-   the failure path is where a recording gets lost.
+1. First, list each piece of data as a table: where it lives, its shape, and
+   what it is handed to.
+2. Then one diagram per path: participants across the top, arrows down the page,
+   the payload written on each arrow. Draw the failure path as well as the
+   success path.
 
 ```
-User   +page.svelte     recorder.ts    crashStore (OPFS)   videoStitcher
-  |          |               |                 |                 |
-  |- Stop --->               |                 |                 |
-  |          |- stop() ------>                 |                 |
-  |          <- Blob --------|                 |                 |
-  |          |- saveSegment(i, Blob) ---------->                 |
-  |          | segments: Blob[], state = review|                 |
-  |- Edit --->               |                 |                 |
-  |          |- stitchSegments(Blob[]) --------------------------->
-  |          <- editorBlob: Blob -------------------------------|
-  |          | state = editor                  |                 |
-  |          |                                 |                 |
-  |          | ... stitchSegments throws instead ...             |
-  |          | goToEditor catches: hasError = true, ErrorScreen  |
+Player     Sidebar        engine          snapshot store
+  |           |               |                 |
+  |- presses Pause ---------->|                 |
+  |           |               |- paused=true --->
+  |           <- snapshot ----------------------|
+  |           |               |                 |
 ```
-
-- A crash-store failure is swallowed: OPFS unavailable or over quota means no crash
-  protection, never an error the user sees (`persistence`). Draw that, not a rejection.
-- Export runs as a phase of the Editor (`renderEditedVideo(Blob, DeletedRange[])`),
-  and its failure shows **in place** in the stage, not on the global `ErrorScreen`
-  (`video-export`).
 
 ## Keep it light
 
-A wireframe is a question, not a spec. Keep the prose around it short, end with one
-question ("Build it?" plus the one or two decisions it exposes), and ask that question
-with AskUserQuestion. If the answer is a change, redraw only the part that changed.
+A wireframe is a question, not a spec. Keep the prose around it short, end with
+one question ("Build it?" plus the one or two decisions it exposes), and ask
+that question with AskUserQuestion. If the answer is a change, redraw only the
+part that changed.

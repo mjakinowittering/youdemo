@@ -9,7 +9,10 @@ export function canShare(nav: Pick<Navigator, 'share'>): boolean {
 }
 
 /** Opens the share sheet with YouDemo's link. Resolves false if dismissed or failed. */
-export async function shareLink(nav: Pick<Navigator, 'share'>, url: string): Promise<boolean> {
+export async function shareLink(
+    nav: Pick<Navigator, 'share'>,
+    url: string
+): Promise<boolean> {
     try {
         await nav.share({ title: 'YouDemo', url });
         return true;
@@ -19,7 +22,10 @@ export async function shareLink(nav: Pick<Navigator, 'share'>, url: string): Pro
 }
 
 /** Copies the link. Resolves false where the clipboard is unavailable or refused. */
-export async function copyLink(nav: Pick<Navigator, 'clipboard'>, url: string): Promise<boolean> {
+export async function copyLink(
+    nav: Pick<Navigator, 'clipboard'>,
+    url: string
+): Promise<boolean> {
     try {
         await nav.clipboard.writeText(url);
         return true;

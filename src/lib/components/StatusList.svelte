@@ -1,5 +1,10 @@
 <script lang="ts">
-    import { Cancel01Icon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
+    import {
+        Cancel01Icon,
+        CheckmarkCircle02Icon
+    } from '@hugeicons/core-free-icons';
+
+    import { m } from '$lib/paraglide/messages.js';
 
     import Icon from './Icon.svelte';
     import ListCard from './ListCard.svelte';
@@ -31,10 +36,12 @@
             <span class="font-semibold">{row.name}</span>
             <span class="flex-1"></span>
             {#if row.optional}
-                <span class="text-small text-yd-muted">Optional</span>
+                <span class="text-small text-yd-muted"
+                    >{m.status_optional()}</span
+                >
             {/if}
             <Pill variant={row.available ? 'on' : 'off'}>
-                {row.available ? 'Available' : 'Not available'}
+                {row.available ? m.status_available() : m.status_unavailable()}
             </Pill>
         </li>
     {/each}

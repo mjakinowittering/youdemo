@@ -1,5 +1,6 @@
 <script lang="ts">
     import favicon from '$lib/assets/favicon.svg';
+    import { m } from '$lib/paraglide/messages.js';
 </script>
 
 <!-- The band at the top of every screen: the app icon and the wordmark in ink,
@@ -17,6 +18,6 @@
             aria-hidden="true"
             class="block shrink-0"
         />
-        YouDemo
+        {m.app_name()}
     </span>
 </header>

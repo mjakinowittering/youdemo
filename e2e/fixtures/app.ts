@@ -2,7 +2,13 @@ import { readFile } from 'node:fs/promises';
 
 import { cutReachesEnd, SAMPLE_INTERVAL } from '../../src/lib/editorMath';
 import type { DeletedRange } from '../../src/lib/types';
-import { test as base, expect, type Browser, type Page, type TestInfo } from '@playwright/test';
+import {
+    test as base,
+    expect,
+    type Browser,
+    type Page,
+    type TestInfo
+} from '@playwright/test';
 
 import {
     BARCODE,
@@ -34,7 +40,9 @@ export class App {
             codeMs: CODE_MS
         });
         if (opts.welcomed !== false) {
-            await page.addInitScript(() => localStorage.setItem('ydWelcomed', 'true'));
+            await page.addInitScript(() =>
+                localStorage.setItem('ydWelcomed', 'true')
+            );
         }
         return new App(page);
     }
@@ -58,12 +66,16 @@ export class App {
 
     /** Review's heading, "2 takes, 00:04 in total". */
     get reviewHeading() {
-        return this.page.getByRole('heading', { name: /^\d+ takes?, \d\d:\d\d in total$/ });
+        return this.page.getByRole('heading', {
+            name: /^\d+ takes?, \d\d:\d\d in total$/
+        });
     }
 
     /** The footer's Export, which opens the dialog. */
     get exportButton() {
-        return this.page.getByRole('button', { name: 'Export', exact: true }).first();
+        return this.page
+            .getByRole('button', { name: 'Export', exact: true })
+            .first();
     }
 
     /**
@@ -147,19 +159,26 @@ export class App {
 
     /** Export, then return the auto-downloaded file. */
     async exportAndDownload(): Promise<{ filename: string; bytes: Buffer }> {
-        const download = this.page.waitForEvent('download', { timeout: 90_000 });
+        const download = this.page.waitForEvent('download', {
+            timeout: 90_000
+        });
         await this.exportButton.click();
         await this.page
             .getByRole('alertdialog')
             .getByRole('button', { name: 'Export', exact: true })
             .click();
         const file = await download;
-        return { filename: file.suggestedFilename(), bytes: await readFile((await file.path())!) };
+        return {
+            filename: file.suggestedFilename(),
+            bytes: await readFile((await file.path())!)
+        };
     }
 
     /** The takes crash recovery saved to OPFS, waiting for `count` to land. */
     async readTakes(count: number): Promise<Buffer[]> {
-        await expect.poll(() => this.page.evaluate(opfsTakeCount), { timeout: 10_000 }).toBe(count);
+        await expect
+            .poll(() => this.page.evaluate(opfsTakeCount), { timeout: 10_000 })
+            .toBe(count);
         const b64 = await this.page.evaluate(readOpfsTakes);
         return b64.map((s) => Buffer.from(s, 'base64'));
     }
@@ -180,7 +199,9 @@ async function opfsTakeCount(): Promise<number> {
     let n = 0;
     for (;;) {
         try {
-            const file = await (await root.getFileHandle(`crash-recording-${n}.webm`)).getFile();
+            const file = await (
+                await root.getFileHandle(`crash-recording-${n}.webm`)
+            ).getFile();
             if (file.size === 0) return n;
             n++;
         } catch {
@@ -195,7 +216,9 @@ async function readOpfsTakes(): Promise<string[]> {
     for (let n = 0; ; n++) {
         let file: File;
         try {
-            file = await (await root.getFileHandle(`crash-recording-${n}.webm`)).getFile();
+            file = await (
+                await root.getFileHandle(`crash-recording-${n}.webm`)
+            ).getFile();
         } catch {
             return out;
         }

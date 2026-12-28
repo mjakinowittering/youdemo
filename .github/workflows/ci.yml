@@ -1,16 +1,9 @@
-# Lint, type-check and unit-test every pull request. `main` ships through
-# build-and-deploy.yml, so it needs no CI trigger of its own here.
-#
-# PR-only (not `push`) is deliberate: this job is a *required* status check in
-# the default-branch ruleset. If it also ran on `push`, a push to a branch with an open
-# PR would fire both `push` and `pull_request` on the same commit; the
-# concurrency cancel below would cancel one of them, and a cancelled run still
-# posts a `Lint · Check · Test` check onto that commit — which the ruleset reads
-# as a required check that isn't passing, blocking the merge. With `pull_request`
-# alone, rapid pushes produce runs on *different* commits, so a cancelled run
-# only ever lands on a superseded SHA, never on the PR head being evaluated.
+# Lints, type-checks, tests and builds every pull request. Managed by lore: the
+# board comparison is web's compare.yml, the deploy is the pages layer's.
 name: CI
 
+# Pull requests only: on push too, a branch with an open PR would run twice on
+# one commit, and the run cancelled below would mark that commit as failing.
 on:
     pull_request:
 
@@ -20,82 +13,28 @@ concurrency:
 
 jobs:
     check:
-        name: Lint · Check · Test
+        name: Lint · Check · Test · Build
         runs-on: ubuntu-latest
         steps:
-            - name: Checkout
-              uses: actions/checkout@v7
-            - name: Setup Node
-              uses: actions/setup-node@v6
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
               with:
-                  node-version: '22'
-                  cache: 'npm'
-            - name: Cache npm dependencies
-              uses: actions/cache@v6
-              with:
-                  path: ~/.npm
-                  key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
-                  restore-keys: |
-                      ${{ runner.os }}-npm-
-            - name: Install dependencies
-              run: npm ci
-            - name: Cache Playwright browsers
-              uses: actions/cache@v6
-              with:
-                  path: ~/.cache/ms-playwright
-                  key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json') }}
-            - name: Install Playwright browser
-              # Vitest's client + storybook projects run in a real Chromium.
-              # No --with-deps: the runner image already ships every library
-              # Chromium needs, and apt stalls fetching the optional CJK fonts.
-              run: npx playwright install chromium
+                  node-version: lts/*
+                  cache: npm
+            - run: npm ci
+            # src/lib/paraglide is generated and gitignored. Vite rebuilds it in
+            # build and test, but svelte-check and the type-aware lint don't
+            # run Vite plugins.
+            - run:
+                  npx paraglide-js compile --project ./project.inlang --outdir
+                  ./src/lib/paraglide
+            # Vitest's browser projects run in Chromium. No --with-deps: the
+            # runner already has its libraries, and apt can stall on fonts.
+            - run: npx playwright install chromium
               timeout-minutes: 5
-            - name: Lint
-              run: npm run lint
-            - name: Type check
-              run: npm run check
-            - name: Unit tests
-              run: npm run test
-
-    e2e:
-        name: E2E
-        # Separate job so a slow or flaky E2E run never hides a lint/type failure.
-        # Records in real time against the production build served like Pages
-        # (scripts/serve-build.js); see the testing skill.
-        runs-on: ubuntu-latest
-        timeout-minutes: 30
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v7
-            - name: Setup Node
-              uses: actions/setup-node@v6
-              with:
-                  node-version: '22'
-                  cache: 'npm'
-            - name: Cache npm dependencies
-              uses: actions/cache@v6
-              with:
-                  path: ~/.npm
-                  key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
-                  restore-keys: |
-                      ${{ runner.os }}-npm-
-            - name: Install dependencies
-              run: npm ci
-            - name: Cache Playwright browsers
-              uses: actions/cache@v6
-              with:
-                  path: ~/.cache/ms-playwright
-                  key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json') }}
-            - name: Install Playwright browser
-              # Same no --with-deps reasoning as the check job above.
-              run: npx playwright install chromium
-              timeout-minutes: 5
-            - name: E2E tests
-              run: npm run test:e2e
-            - name: Upload report
-              if: failure()
-              uses: actions/upload-artifact@v7
-              with:
-                  name: playwright-report
-                  path: playwright-report/
-                  retention-days: 7
+            - run: npm run lint
+            - run: npm run check
+            # A stalled browser project prints nothing and never exits
+            - run: npm test
+              timeout-minutes: 10
+            - run: npm run build

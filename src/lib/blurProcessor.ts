@@ -62,7 +62,9 @@ async function createWorkerBlur(
         output?.track.stop();
         throw new Error('The camera frames could not be read');
     }
-    const worker = new Worker(new URL('./blur.worker.ts', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('./blur.worker.ts', import.meta.url), {
+        type: 'module'
+    });
     const tell = (message: BlurMessage, transfer: Transferable[] = []) =>
         worker.postMessage(message, transfer);
     const destroy = () => {
@@ -73,7 +75,9 @@ async function createWorkerBlur(
     try {
         await new Promise<void>((resolve, reject) => {
             worker.onmessage = ({ data }: MessageEvent<BlurReply>) =>
-                data.type === 'ready' ? resolve() : reject(new Error(data.reason));
+                data.type === 'ready'
+                    ? resolve()
+                    : reject(new Error(data.reason));
             worker.onerror = (e) => reject(new Error(e.message));
             tell(
                 {
@@ -93,7 +97,10 @@ async function createWorkerBlur(
     return {
         outputStream: new MediaStream([output.track]),
         setIntensity(newIntensity: BlurIntensity) {
-            tell({ type: 'blurRadius', blurRadius: BLUR_CONFIG[newIntensity].blurRadius });
+            tell({
+                type: 'blurRadius',
+                blurRadius: BLUR_CONFIG[newIntensity].blurRadius
+            });
         },
         destroy
     };
@@ -104,7 +111,9 @@ async function createMainThreadBlur(
     intensity: BlurIntensity,
     basePath: string
 ): Promise<BlurProcessor> {
-    const vision = await FilesetResolver.forVisionTasks(`${basePath}/mediapipe/wasm`);
+    const vision = await FilesetResolver.forVisionTasks(
+        `${basePath}/mediapipe/wasm`
+    );
 
     const createSegmenter = (delegate: 'GPU' | 'CPU') =>
         ImageSegmenter.createFromOptions(vision, {
@@ -149,7 +158,8 @@ async function createMainThreadBlur(
     const ctx = canvas.getContext('2d')!;
 
     const outputStream = canvas.captureStream(0);
-    const canvasTrack = outputStream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack;
+    const canvasTrack =
+        outputStream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack;
 
     // Pre-allocate offscreen canvases and the mask buffer — reused every frame.
     // Allocating a fresh ImageData per frame (~1.2MB at 640×480) was ~36MB/s of

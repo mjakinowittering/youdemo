@@ -26,13 +26,13 @@
         stripLayout,
         undo,
         ZOOM_LEVELS,
-        zoomLabel,
         type CutHistory,
         type ExportedFile,
         type StripEntry,
         type StripItem
     } from '$lib/editorMath.js';
     import { errorDetails, exportFailureReason } from '$lib/errors.js';
+    import { m } from '$lib/paraglide/messages.js';
     import type { EditorPhase, ExportStep } from '$lib/types.js';
     import { exportFilename } from '$lib/utils.js';
 
@@ -79,7 +79,9 @@
     let duration = $state(0);
     let videoWidth = $state(0);
     let videoHeight = $state(0);
-    const videoAspect = $derived(videoWidth && videoHeight ? videoWidth / videoHeight : null);
+    const videoAspect = $derived(
+        videoWidth && videoHeight ? videoWidth / videoHeight : null
+    );
 
     // Edit state
     let trimming = $state(false);
@@ -105,7 +107,9 @@
     let kept = $derived(computeEffectiveDuration(duration, cuts));
     let keptTime = $derived(computeEffectiveCurrentTime(currentTime, cuts));
     let layout = $derived(stripLayout(duration, cuts, interval));
-    let inView = $derived(entriesInView(layout.entries, offset - PAD, viewWidth));
+    let inView = $derived(
+        entriesInView(layout.entries, offset - PAD, viewWidth)
+    );
     let current = $derived(frameAt(layout.entries, currentTime));
     let locked = $derived(phase !== 'ready' && phase !== 'failed');
 
@@ -122,25 +126,32 @@
                   }
         )
     );
-    let leading = $derived(inView.length && inView[0].x > 0 ? inView[0].x - 3 : 0);
+    let leading = $derived(
+        inView.length && inView[0].x > 0 ? inView[0].x - 3 : 0
+    );
 
     let labels = $derived.by(() => {
         const frames = inView.filter(
             (e): e is Extract<StripEntry, { kind: 'frame' }> =>
                 e.kind === 'frame' && e.x >= offset - PAD
         );
-        const middle = frames.findLast((e) => e.x <= offset - PAD + viewWidth / 2);
+        const middle = frames.findLast(
+            (e) => e.x <= offset - PAD + viewWidth / 2
+        );
         const label = (e: { time: number } | undefined) =>
             e ? formatTime(computeEffectiveCurrentTime(e.time, cuts)) : '';
         return {
             start: label(frames[0]),
             middle: label(middle),
-            end: `${formatTime(kept)} after cuts`
+            end: m.editor_kept_label({ time: formatTime(kept) })
         };
     });
 
     function clampOffset(value: number): number {
-        return Math.max(0, Math.min(value, PAD + layout.width + PAD - viewWidth));
+        return Math.max(
+            0,
+            Math.min(value, PAD + layout.width + PAD - viewWidth)
+        );
     }
 
     // While playing, keep the playhead's frame in view
@@ -173,7 +184,9 @@
             selected = new Set([cell]);
         } else {
             const [from, to] = anchor < cell ? [anchor, cell] : [cell, anchor];
-            selected = new Set(Array.from({ length: to - from + 1 }, (_, i) => from + i));
+            selected = new Set(
+                Array.from({ length: to - from + 1 }, (_, i) => from + i)
+            );
             anchor = null;
         }
     }
@@ -185,7 +198,8 @@
 
     // Only frames still in the strip count towards the selection's length
     let selectedFrames = $derived(
-        layout.entries.filter((e) => e.kind === 'frame' && selected.has(e.cell)).length
+        layout.entries.filter((e) => e.kind === 'frame' && selected.has(e.cell))
+            .length
     );
 
     function remove() {
@@ -193,8 +207,14 @@
         // A cut reaching the last frame runs to the end: that frame's cell can
         // stop short of it, or run past it
         const range = selectionToRange(selected, interval);
-        const toEnd = cutReachesEnd(Math.max(...selected), computeCellCount(duration, interval));
-        history = addCut(history, { ...range, endTime: toEnd ? duration : range.endTime });
+        const toEnd = cutReachesEnd(
+            Math.max(...selected),
+            computeCellCount(duration, interval)
+        );
+        history = addCut(history, {
+            ...range,
+            endTime: toEnd ? duration : range.endTime
+        });
         clearSelection();
         seekTo(currentTime);
     }
@@ -203,7 +223,10 @@
         zoom = level;
         clearSelection();
         // Keep the playhead's frame in the middle of the strip
-        const frame = frameAt(stripLayout(duration, cuts, ZOOM_LEVELS[level]).entries, currentTime);
+        const frame = frameAt(
+            stripLayout(duration, cuts, ZOOM_LEVELS[level]).entries,
+            currentTime
+        );
         offset = 0;
         if (frame) offset = clampOffset(frame.x + PAD - viewWidth / 2);
     }
@@ -231,7 +254,8 @@
             let batch: Record<number, string> = {};
             let flushed = performance.now();
             const flush = () => {
-                for (const [base, url] of Object.entries(batch)) thumbnails.set(Number(base), url);
+                for (const [base, url] of Object.entries(batch))
+                    thumbnails.set(Number(base), url);
                 batch = {};
                 flushed = performance.now();
             };
@@ -241,7 +265,11 @@
                 if (paused) {
                     let nearest = Infinity;
                     for (const e of layout.entries) {
-                        if (e.kind !== 'frame' || thumbnails.has(e.base) || e.base in batch)
+                        if (
+                            e.kind !== 'frame' ||
+                            thumbnails.has(e.base) ||
+                            e.base in batch
+                        )
                             continue;
                         const distance = Math.abs(e.x - centre);
                         if (distance < nearest) {
@@ -258,16 +286,25 @@
                     continue;
                 }
                 video.currentTime = next.base * SAMPLE_INTERVAL;
-                await new Promise<void>((resolve) => (video.onseeked = () => resolve()));
+                await new Promise<void>(
+                    (resolve) => (video.onseeked = () => resolve())
+                );
                 if (cancelled) return;
                 ctx?.drawImage(video, 0, 0, CELL_WIDTH, CELL_HEIGHT);
                 // Encoded off the main thread, unlike toDataURL
-                const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.6 });
+                const blob = await canvas.convertToBlob({
+                    type: 'image/jpeg',
+                    quality: 0.6
+                });
                 if (cancelled) return;
                 const url = URL.createObjectURL(blob);
                 urls.push(url);
                 batch[next.base] = url;
-                if (Object.keys(batch).length >= 8 || performance.now() - flushed > 150) flush();
+                if (
+                    Object.keys(batch).length >= 8 ||
+                    performance.now() - flushed > 150
+                )
+                    flush();
             }
         })();
 
@@ -279,30 +316,34 @@
         };
     });
 
-    let cutWord = $derived(cuts.length === 1 ? 'cut' : 'cuts');
     let discardBody = $derived(
-        `${takeCount === 1 ? 'The take' : takeCount === 2 ? 'Both takes' : `All ${takeCount} takes`}${cuts.length ? ` and your ${cutWord}` : ''} ${takeCount === 1 && !cuts.length ? 'is' : 'are'} deleted from this browser, including the copy kept in case it crashes. This can't be undone.`
+        m.editor_discard_body({ count: takeCount, cuts: cuts.length })
     );
     // The line under the joining or exporting bar, for the step it is on
     let progressNote = $derived.by(() => {
         if (step === 'reading')
-            return phase === 'joining' ? 'Reading your takes…' : 'Reading your recording…';
-        if (step === 'reencoding') return 'Re-encoding to match your takes…';
-        if (phase === 'joining') return "The timeline fills in once they're joined.";
+            return phase === 'joining'
+                ? m.progress_reading_takes()
+                : m.progress_reading_recording();
+        if (step === 'reencoding') return m.progress_reencoding();
+        if (phase === 'joining') return m.progress_joining_note();
         return step === 'writing'
-            ? `Applying your ${cutWord}. Editing unlocks when the file is saved.`
-            : 'Saving…';
+            ? m.progress_writing_note({ cuts: cuts.length })
+            : m.progress_saving();
     });
 </script>
 
 <EditorView
     {phase}
     {progress}
-    joiningTitle="Joining {takeCount} takes"
+    joiningTitle={m.editor_joining_title({ count: takeCount })}
     {progressNote}
     {exportedFile}
     failure={phase === 'failed'
-        ? { reason: exportFailureReason(exportError), details: errorDetails(exportError) }
+        ? {
+              reason: exportFailureReason(exportError),
+              details: errorDetails(exportError)
+          }
         : null}
     {paused}
     {videoAspect}
@@ -311,11 +352,22 @@
     {trimming}
     canUndo={canUndo(history)}
     canRedo={canRedo(history)}
-    zoomLabel={zoomLabel(interval)}
+    zoomLabel={m.zoom_label({ interval })}
     canZoomIn={zoom > 0}
     canZoomOut={zoom < ZOOM_LEVELS.length - 1}
-    selection={selectedFrames ? `${Math.round(selectedFrames * interval * 10) / 10} s` : ''}
-    overview={overviewGeometry(layout.width, offset, viewWidth, cuts, duration, currentTime)}
+    selection={selectedFrames
+        ? m.editor_selection_label({
+              seconds: Math.round(selectedFrames * interval * 10) / 10
+          })
+        : ''}
+    overview={overviewGeometry(
+        layout.width,
+        offset,
+        viewWidth,
+        cuts,
+        duration,
+        currentTime
+    )}
     {strip}
     stripLeading={leading}
     stripOffset={offset}
@@ -325,9 +377,9 @@
     bind:discardOpen
     bind:newRecordingOpen
     exportDetails={[
-        { label: 'Length', value: formatTime(kept) },
-        { label: 'Cuts', value: String(cuts.length) },
-        { label: 'File', value: filename }
+        { label: m.export_details_length(), value: formatTime(kept) },
+        { label: m.export_details_cuts(), value: String(cuts.length) },
+        { label: m.export_details_file(), value: filename }
     ]}
     {discardBody}
     {onback}
@@ -336,7 +388,8 @@
         if (paused && kept - keptTime < 0.1) seekTo(0);
         paused = !paused;
     }}
-    onseek={(percent) => seekTo(effectiveToRawTime((percent / 100) * kept, cuts, duration))}
+    onseek={(percent) =>
+        seekTo(effectiveToRawTime((percent / 100) * kept, cuts, duration))}
     ontoggletrim={() => {
         trimming = !trimming;
         clearSelection();
@@ -347,7 +400,9 @@
     onzoomout={() => setZoom(zoom + 1)}
     onremove={remove}
     onpanto={(fraction) =>
-        (offset = clampOffset(fraction * (layout.width + 2 * PAD) - viewWidth / 2))}
+        (offset = clampOffset(
+            fraction * (layout.width + 2 * PAD) - viewWidth / 2
+        ))}
     onpanby={(delta) => (offset = clampOffset(offset + delta))}
     onframeclick={frameClick}
     onrestore={(cut) => {

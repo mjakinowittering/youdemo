@@ -1,4 +1,7 @@
-import { computeEffectiveDuration, SAMPLE_INTERVAL } from '../src/lib/editorMath';
+import {
+    computeEffectiveDuration,
+    SAMPLE_INTERVAL
+} from '../src/lib/editorMath';
 import type { DeletedRange } from '../src/lib/types';
 
 import { expect, newAppPage, test, type AppOptions } from './fixtures/app';
@@ -47,25 +50,32 @@ function exportScenario(title: string, scenario: Scenario): void {
             await app.goto();
             // Different screens need picking again for each take
             const newShare = !!scenario.options?.sizes;
-            for (const seconds of scenario.takes) await app.recordTake(seconds, newShare);
+            for (const seconds of scenario.takes)
+                await app.recordTake(seconds, newShare);
             const takeFiles = await app.readTakes(scenario.takes.length);
             await app.openEditor();
-            for (const [from, to] of scenario.cuts ?? []) await app.cut(from, to);
+            for (const [from, to] of scenario.cuts ?? [])
+                await app.cut(from, to);
             deleted = [...app.deleted];
 
             const cdp = await app.page.context().newCDPSession(app.page);
             if (scenario.slowExport) {
-                await cdp.send('Emulation.setCPUThrottlingRate', { rate: scenario.slowExport });
+                await cdp.send('Emulation.setCPUThrottlingRate', {
+                    rate: scenario.slowExport
+                });
             }
             // Every title the tab shows while exporting, as it changes
             await app.page.evaluate(() => {
                 const seen: string[] = [];
                 (window as unknown as { __titles: string[] }).__titles = seen;
-                new MutationObserver(() => seen.push(document.title)).observe(document.head, {
-                    subtree: true,
-                    childList: true,
-                    characterData: true
-                });
+                new MutationObserver(() => seen.push(document.title)).observe(
+                    document.head,
+                    {
+                        subtree: true,
+                        childList: true,
+                        characterData: true
+                    }
+                );
             });
             const started = Date.now();
             const file = await app.exportAndDownload();
@@ -76,7 +86,9 @@ function exportScenario(title: string, scenario: Scenario): void {
                 () => (window as unknown as { __titles: string[] }).__titles
             );
 
-            const inspector = await Inspector.open(await app.page.context().newPage());
+            const inspector = await Inspector.open(
+                await app.page.context().newPage()
+            );
             takes = [];
             for (const t of takeFiles) takes.push(await inspector.inspect(t));
             exported = await inspector.inspect(file.bytes);
@@ -112,7 +124,8 @@ function exportScenario(title: string, scenario: Scenario): void {
 
         test('the takes have a keyframe on every editor cell', () => {
             // Cuts copy from the keyframe nearest the cut; see recorder.ts.
-            for (const take of takes) expect(maxKeyframeLag(take)).toBeLessThan(SAMPLE_INTERVAL);
+            for (const take of takes)
+                expect(maxKeyframeLag(take)).toBeLessThan(SAMPLE_INTERVAL);
         });
 
         test('plays, with the edited duration', () => {
@@ -134,13 +147,19 @@ function exportScenario(title: string, scenario: Scenario): void {
             const allowance = 1 / 30 + 0.005;
             const takeGap = Math.max(...takes.map(maxFrameGap));
             const takeFreeze = Math.max(...takes.map(longestFreeze));
-            expect(maxFrameGap(exported)).toBeLessThan(Math.max(0.1, takeGap + allowance));
-            expect(longestFreeze(exported)).toBeLessThan(Math.max(0.1, takeFreeze + allowance));
+            expect(maxFrameGap(exported)).toBeLessThan(
+                Math.max(0.1, takeGap + allowance)
+            );
+            expect(longestFreeze(exported)).toBeLessThan(
+                Math.max(0.1, takeFreeze + allowance)
+            );
         });
 
         test('shows the right footage at the right time', () => {
             const report = checkContent(exported, takes, deleted);
-            expect(report.unmatched / exported.frames.length).toBeLessThan(0.02);
+            expect(report.unmatched / exported.frames.length).toBeLessThan(
+                0.02
+            );
             expect(report.deletedShown).toBe(0);
             expect(report.maxError).toBeLessThan(0.15);
         });
@@ -152,18 +171,25 @@ function exportScenario(title: string, scenario: Scenario): void {
         test('has a seek index', () => {
             // A single uncut take is the recording itself, which MediaRecorder
             // writes without Cues; everything export writes has them.
-            const untouched = scenario.takes.length === 1 && !scenario.cuts?.length;
+            const untouched =
+                scenario.takes.length === 1 && !scenario.cuts?.length;
             expect(exported.hasCues).toBe(!untouched);
         });
 
         test('keeps its audio for the whole video', () => {
-            test.skip(!!scenario.options?.noMic, 'no audio source in this scenario');
+            test.skip(
+                !!scenario.options?.noMic,
+                'no audio source in this scenario'
+            );
             expect(exported.audio).not.toBeNull();
-            expect(Math.abs(exported.audio!.end - exported.duration)).toBeLessThan(0.15);
+            expect(
+                Math.abs(exported.audio!.end - exported.duration)
+            ).toBeLessThan(0.15);
         });
 
         test('is lossless: every video frame is byte-identical to the recording', () => {
-            if (scenario.normalised) expect(losslessShare(exported, takes)).toBe(0);
+            if (scenario.normalised)
+                expect(losslessShare(exported, takes)).toBe(0);
             else expect(losslessShare(exported, takes)).toBe(1);
         });
     });

@@ -30,6 +30,13 @@ storybook-static
 /playwright-report
 /blob-report
 
-# Visual compare
+# lore:core/ignores
+
 /.compare
 /.storybook-static
+/.claude/lore
+
+# /lore:core/ignores
+# Paraglide
+src/lib/paraglide
+project.inlang/cache/

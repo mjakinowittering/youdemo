@@ -5,6 +5,7 @@
     import { Button } from '$lib/components/ui/button/index.js';
     import { Slider } from '$lib/components/ui/slider/index.js';
 
+    import { m } from '$lib/paraglide/messages.js';
     import { cn } from '$lib/utils.js';
 
     interface Props {
@@ -38,13 +39,15 @@
 
 <!-- Play/pause, the time, and the seek slider: 12 tall, ink outline, tangerine
      fill, a 22px card thumb on a 2px ink shadow. The 2px margin is the browser's
-     own around a range input, which the design draws. -->
+     own around a range input, which the design draws. The fill is the root's
+     background, as the board paints it, so the outline's curve clips it and its
+     edge pixels blend over tangerine; bits' range stays transparent. -->
 <div class={cn('flex items-center gap-3.5', className)}>
     <Button
         variant="ghost"
         size="icon"
         {disabled}
-        aria-label={paused ? 'Play' : 'Pause'}
+        aria-label={paused ? m.scrubber_play() : m.scrubber_pause()}
         onclick={ontoggleplay}
     >
         <Icon icon={paused ? PlayIcon : PauseIcon} />
@@ -56,8 +59,9 @@
         max={100}
         step={0.1}
         {disabled}
-        aria-label="Seek"
+        aria-label={m.scrubber_seek_label()}
         onValueChange={onseek}
-        class="m-0.5 h-3 flex-1 rounded-full border-[1.5px] border-solid border-yd-ink bg-yd-card **:data-[slot=slider-range]:bg-yd-accent *:data-[slot=slider-thumb]:size-5.5 *:data-[slot=slider-thumb]:border-2 *:data-[slot=slider-thumb]:border-solid *:data-[slot=slider-thumb]:border-yd-ink *:data-[slot=slider-thumb]:bg-yd-card *:data-[slot=slider-thumb]:shadow-offset-press *:data-[slot=slider-thumb]:ring-0 *:data-[slot=slider-thumb]:transition-none *:data-[slot=slider-thumb]:disabled:opacity-100 *:data-[slot=slider-track]:h-full *:data-[slot=slider-track]:bg-transparent data-disabled:opacity-100"
+        style="--fill: {onStep}%"
+        class="m-0.5 h-3 flex-1 rounded-full border-[1.5px] border-solid border-yd-ink bg-yd-card bg-[linear-gradient(var(--color-yd-accent),var(--color-yd-accent))] bg-size-[var(--fill)_100%] bg-no-repeat **:data-[slot=slider-range]:bg-transparent *:data-[slot=slider-thumb]:size-5.5 *:data-[slot=slider-thumb]:border-2 *:data-[slot=slider-thumb]:border-solid *:data-[slot=slider-thumb]:border-yd-ink *:data-[slot=slider-thumb]:bg-yd-card *:data-[slot=slider-thumb]:shadow-offset-press *:data-[slot=slider-thumb]:ring-0 *:data-[slot=slider-thumb]:transition-none *:data-[slot=slider-thumb]:disabled:opacity-100 *:data-[slot=slider-track]:h-full *:data-[slot=slider-track]:bg-transparent data-disabled:opacity-100"
     />
 </div>

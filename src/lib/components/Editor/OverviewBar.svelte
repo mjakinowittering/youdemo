@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { m } from '$lib/paraglide/messages.js';
     import { cn } from '$lib/utils.js';
 
     interface Props {
@@ -37,7 +38,7 @@
      with ink edges, each cut a danger line, the playhead an ink line -->
 <div
     role="presentation"
-    aria-label="Whole recording"
+    aria-label={m.overview_label()}
     class={cn(
         'relative h-8 touch-none overflow-hidden rounded-control border-[1.5px] border-solid border-yd-ink bg-yd-card',
         !disabled && 'cursor-pointer',
@@ -58,7 +59,13 @@
         style="left: {windowStart}%; width: {windowWidth}%"
     ></div>
     {#each cuts as cut, i (i)}
-        <div class="absolute inset-y-0 -ml-0.5 w-1 bg-yd-danger" style="left: {cut}%"></div>
+        <div
+            class="absolute inset-y-0 -ml-0.5 w-1 bg-yd-danger"
+            style="left: {cut}%"
+        ></div>
     {/each}
-    <div class="absolute -inset-y-px w-0.5 bg-yd-ink" style="left: {playhead}%"></div>
+    <div
+        class="absolute -inset-y-px w-0.5 bg-yd-ink"
+        style="left: {playhead}%"
+    ></div>
 </div>

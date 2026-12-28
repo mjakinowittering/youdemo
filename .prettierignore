@@ -1,10 +1,24 @@
-# Package Managers
+# Miscellaneous
+/static/
+.claude/
+
+# lore:core/ignores
+
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
 bun.lock
 bun.lockb
 
-# Miscellaneous
-/static/
-.claude/
+# Machine-local, rewritten by Claude Code in its own style
+.claude/settings.local.json
+
+# Design boards are exports, kept byte for byte as Claude design wrote them
+docs/design/reference/
+
+# Paraglide's generated project files. Prettier reads only the root
+# .gitignore, not project.inlang/.gitignore, so mirror it here
+project.inlang/*
+!project.inlang/settings.json
+
+# /lore:core/ignores

@@ -16,6 +16,7 @@
     import { Button } from '$lib/components/ui/button/index.js';
 
     import type { StripItem } from '$lib/editorMath.js';
+    import { m } from '$lib/paraglide/messages.js';
     import type { EditorPhase } from '$lib/types.js';
 
     import EditorBreadcrumb from './EditorBreadcrumb.svelte';
@@ -60,7 +61,12 @@
         canZoomIn: boolean;
         canZoomOut: boolean;
         selection: string;
-        overview: { windowStart: number; windowWidth: number; cuts: number[]; playhead: number };
+        overview: {
+            windowStart: number;
+            windowWidth: number;
+            cuts: number[];
+            playhead: number;
+        };
         strip: StripItem[];
         stripLeading?: number;
         stripOffset?: number;
@@ -149,7 +155,9 @@
     let joining = $derived(phase === 'joining');
     let exporting = $derived(phase === 'exporting');
     // Skeleton frames enough to fill the strip, as drawn
-    let skeletonCells = $derived(Math.max(0, Math.floor((stripWidth - 24) / 83)));
+    let skeletonCells = $derived(
+        Math.max(0, Math.floor((stripWidth - 24) / 83))
+    );
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
@@ -168,13 +176,25 @@
         {#if joining}
             <ProgressCard title={joiningTitle} {progress} note={progressNote} />
         {:else if exporting}
-            <ProgressCard title="Exporting" {progress} note={progressNote} />
+            <ProgressCard
+                title={m.editor_exporting_title()}
+                {progress}
+                note={progressNote}
+            />
         {:else if phase === 'failed' && failure}
-            <ExportFailedCard reason={failure.reason} details={failure.details} {onretry} />
+            <ExportFailedCard
+                reason={failure.reason}
+                details={failure.details}
+                {onretry}
+            />
         {:else if exportedFile}
             <div class="mx-6 self-stretch">
-                <Notice icon={CheckmarkCircle02Icon} ondismiss={ondismissexported}>
-                    <b>Exported.</b> Saved {exportedFile} to your downloads.
+                <Notice
+                    icon={CheckmarkCircle02Icon}
+                    ondismiss={ondismissexported}
+                >
+                    <b>{m.editor_exported_label()}</b>
+                    {m.editor_exported_description({ file: exportedFile })}
                 </Notice>
             </div>
         {/if}
@@ -189,15 +209,22 @@
 
     <section
         data-section="timeline"
-        aria-label="Timeline"
+        aria-label={m.editor_timeline_label()}
         class="flex shrink-0 flex-col border-t-[1.5px] border-solid border-yd-ink bg-yd-base"
     >
         {#if joining}
             <div class="flex items-center gap-3.5 px-6 pt-3">
-                <Button variant="ghost" size="icon" disabled aria-label="Play">
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    disabled
+                    aria-label={m.scrubber_play()}
+                >
                     <Icon icon={PlayIcon} />
                 </Button>
-                <span class="min-w-27.5 text-small font-semibold text-yd-ink">--:-- / --:--</span>
+                <span class="min-w-27.5 text-small font-semibold text-yd-ink"
+                    >--:-- / --:--</span
+                >
                 <SkeletonBlock class="h-3 flex-1 rounded-full" />
             </div>
             <div class="flex items-center gap-3.5 px-6 py-3">
@@ -250,7 +277,11 @@
                 {onremove}
             />
             <div class="px-6">
-                <OverviewBar {...overview} disabled={exporting} onpan={onpanto} />
+                <OverviewBar
+                    {...overview}
+                    disabled={exporting}
+                    onpan={onpanto}
+                />
             </div>
             <div class="overflow-hidden" bind:clientWidth={stripWidth}>
                 <FrameStrip
@@ -279,30 +310,30 @@
 
 <ConfirmDialog
     bind:open={exportOpen}
-    title="Export your video?"
-    body="YouDemo saves it to your downloads as a .webm file. Your cuts stay here, so you can export again."
+    title={m.export_dialog_title()}
+    body={m.export_dialog_body()}
     details={exportDetails}
-    cancelLabel="Cancel"
-    confirmLabel="Export"
+    cancelLabel={m.export_dialog_cancel()}
+    confirmLabel={m.export_dialog_confirm()}
     confirmIcon={Download04Icon}
     onconfirm={onconfirmexport}
 />
 <ConfirmDialog
     bind:open={discardOpen}
-    title="Discard this recording?"
+    title={m.discard_title()}
     body={discardBody}
-    cancelLabel="Keep editing"
-    confirmLabel="Discard"
+    cancelLabel={m.editor_keep_editing()}
+    confirmLabel={m.discard_confirm()}
     confirmIcon={Delete02Icon}
     tone="danger"
     onconfirm={onconfirmdiscard}
 />
 <ConfirmDialog
     bind:open={newRecordingOpen}
-    title="Start a new recording?"
+    title={m.new_recording_title()}
     body={discardBody}
-    cancelLabel="Keep editing"
-    confirmLabel="Start new"
+    cancelLabel={m.editor_keep_editing()}
+    confirmLabel={m.new_recording_confirm()}
     confirmIcon={PlusSignIcon}
     tone="danger"
     onconfirm={onconfirmnewrecording}

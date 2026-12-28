@@ -1,137 +1,122 @@
 ---
 name: app-shell
-description: The YouDemo state machine and shell — +page.svelte state ownership and transitions, the share and camera lifecycles, the Editor's phases and cut history, the full-reset contract, editorBlob caching, the global error boundary and ErrorScreen, document titles via titles.ts, AppShell/AppHeader, and the browser check. Load when changing app state, wiring a screen into +page.svelte, adding a transition, touching the layout or header, or working on titles, error handling or first-visit flow.
+description: >-
+    How YouDemo's shell is wired: +page.svelte as the owner of every piece of
+    state, its transitions, the share and camera lifecycles, the ticks, the full
+    reset, the joined editorBlob and the cut history, the global error boundary
+    and ErrorScreen, document titles through titles.ts, AppShell and AppHeader,
+    and the browser check. Load when changing app state, wiring a screen into
+    +page.svelte, adding a transition, touching the layout or header, or working
+    on titles, error handling or the first visit.
 ---
 
-# App shell & state machine
+# App shell
 
-`src/routes/+page.svelte` is the **single owner of truth** — the props-driven
-rule in `CLAUDE.md`, with its rationale in `testing`. What changes and why, per
-screen, is in `docs/design/specs/journey.md`; this skill is how it's wired.
+`src/routes/+page.svelte` **owns every piece of app state**, and every screen
+renders from its props (`storybook` says why). What each screen does is in
+`docs/features/` (`recording.md`, `editor.md`, `browser-check.md`); this skill
+is how it is wired.
 
 ## Routes and shell
 
-| File                          | Role                                                      |
-| ----------------------------- | --------------------------------------------------------- |
-| `src/routes/+layout.ts`       | `ssr = false`, `prerender = true`                         |
-| `src/routes/+layout.svelte`   | `Tooltip.Provider` around `AppShell class="h-screen"`     |
-| `src/routes/+page.svelte`     | State machine, all streams/blobs, every transition        |
-| `src/routes/+error.svelte`    | SvelteKit error page (not the in-app `ErrorScreen`)       |
-| `components/AppShell.svelte`  | Positioned column: `AppHeader` over `<main>`; dialogs cover it |
-| `components/AppHeader.svelte` | The "YouDemo" wordmark band — no icon, no controls        |
+| File                          | Role                                                         |
+| ----------------------------- | ------------------------------------------------------------ |
+| `src/routes/+layout.ts`       | `ssr = false`, `prerender = true` (`deployment`)              |
+| `src/routes/+layout.svelte`   | `Tooltip.Provider` around `AppShell class="h-screen"`         |
+| `src/routes/+page.svelte`     | the state machine, every stream and blob, every transition   |
+| `src/routes/+error.svelte`    | SvelteKit's error page, not the in-app `ErrorScreen`         |
+| `components/AppShell.svelte`  | a positioned column: `AppHeader` over `<main>`; dialogs cover it |
+| `components/AppHeader.svelte` | the band with the app icon (decoration) and the wordmark     |
 
 Screens draw their own bands (`stage`, `dock`, `breadcrumb`, `timeline`,
-`footer`) inside `<main>`; the visual stories' `ScreenFrame` uses the same
+`footer`) inside `<main>`. The visual stories' `ScreenFrame` uses the same
 `AppShell`, so they lay out alike.
 
-## States
+## Transitions
 
-`AppState` in `src/lib/types.ts`:
+The diagram is in `CLAUDE.md`'s Data model. In full:
 
-```
-check → setup → countdown → recording → review → editor
-                    ↑ cancel │                 │ ↑
-                    └────────┘   Record take N └ Back to review
-```
+| From        | Trigger                             | To                                                |
+| ----------- | ----------------------------------- | ------------------------------------------------- |
+| `check`     | pass, or Continue on limited        | `setup`, or `editor` if OPFS takes are recovered  |
+| `check`     | blocking failure                    | stays: the phone screen                           |
+| `setup`     | Choose what to share                | the picker, then `countdown`                      |
+| `countdown` | 3, 2, 1, 0                          | `recording`                                       |
+| `countdown` | Cancel, or the share ends           | `setup`, or `review` if takes exist               |
+| `recording` | Stop, or the share ends             | the take kept and saved, then `review`            |
+| `review`    | Record take N                       | `countdown` (the picker first if the share ended) |
+| `review`    | Change or Choose                    | the picker, staying on `review`                   |
+| `review`    | Edit and export                     | `editor`                                          |
+| `review`    | Discard, confirmed                  | full reset, then `setup`                          |
+| `editor`    | Back to review                      | `review`, cuts kept                               |
+| `editor`    | Discard or New recording, confirmed | full reset, then `setup`                          |
+| any         | unhandled error                     | `ErrorScreen`                                     |
 
-| From        | Trigger                       | To                                                 |
-| ----------- | ----------------------------- | -------------------------------------------------- |
-| `check`     | pass (or Continue on limited) | `setup`, or `editor` if OPFS takes are recovered   |
-| `check`     | blocking failure              | stays — the phone screen                           |
-| `setup`     | Choose what to share          | picker → `countdown`                               |
-| `countdown` | 3, 2, 1, 0                    | `recording`                                        |
-| `countdown` | Cancel, or the share ends     | `setup`, or `review` if takes exist                |
-| `recording` | Stop, or the share ends       | take kept and saved → `review`                     |
-| `review`    | Record take N                 | `countdown` (picker first if the share has ended)  |
-| `review`    | Change / Choose               | picker, stays on `review`                          |
-| `review`    | Edit and export               | `editor`                                           |
-| `review`    | Discard (confirmed)           | full reset → `setup`                               |
-| `editor`    | Back to review                | `review`, cuts kept                                |
-| `editor`    | Discard / New recording (confirmed) | full reset → `setup`                         |
-| any         | unhandled error               | `ErrorScreen`                                      |
+## The Editor's state
 
-**Ending the share from the browser** ("Stop sharing") behaves like Stop while
-recording, cancels the countdown, and on Review turns the share row to "Next
-take: choose what to share".
+The Editor mounts at once; `+page.svelte` runs its async work and passes the
+phase and progress down, so a story can render any phase.
 
-## The Editor's phases
-
-`EditorPhase`: `joining` → `ready` ⇄ `exporting` → `ready` or `failed`. The
-Editor mounts at once; `+page.svelte` runs the async work and passes the phase
-and progress down, so a story can render any phase.
-
-- **Joining**: several takes are joined once into `editorBlob` (a lossless
-  packet copy, `stitchSegments`) and cached until the takes change —
-  invalidated in `stopRecording()` and `resetToSetup()` only.
+- **`editorBlob`**: several takes are joined once (`stitchSegments`) and cached
+  until the takes change. Only `stopRecording()` and `resetToSetup()`
+  invalidate it.
 - **Exporting**: `renderEditedVideo(editorBlob, cuts)`, then `downloadBlob`
-  with the name fixed when the Export dialog opened. `exported` keeps the file
-  name and the history's `edits` at that moment; the Exported notice and its
-  title show while `exportedFileShown()` matches — until dismissed, the edit
-  changes or a new take is recorded. **The crash store is not cleared on
-  export.**
-- **Failed**: `exportError` feeds the export-failed card (Try again, Copy error).
+  with the name fixed when the Export dialog opened (`video-export`).
+  `exported` keeps the file name and the history's `edits` at that moment; the
+  Exported notice and its title show while `exportedFileShown()` matches, so
+  until it is dismissed, the cuts change or a new take is recorded.
+- **Failed**: `exportError` feeds the export-failed card.
+- **The cuts** are a `CutHistory` (`editor-timeline`), held here and bound
+  down, so they survive Back to review and any remount.
 
-The cuts live here as a `CutHistory` (`editorMath.ts`), bound down, so they
-survive Back to review and any remount.
+## Shares, the camera and blur
 
-## Shares and the camera
-
-- **The share** (`screenStream`, `shareLabel`) outlives a take, so Record take
-  N reuses it. It ends on reset, on entering the Editor (assumed: no sharing
-  while editing), or from the browser's bar. `chooseShare()` is the one place
-  the picker opens; a share picked for the take counting down is stopped again
-  by Cancel.
-- **The camera** is live on every capture screen (Setup through Review) and
-  released for the Editor, by an `$effect` on `cameraWanted` and the selected
-  device. The recorder never opens its own camera.
-- Blur follows the camera stream through its own effect (`background-blur`).
+- **The share** (`screenStream`, `shareLabel`) is kept across takes.
+  `chooseShare()` is the one place the picker opens; a share picked for the
+  take counting down is stopped again by Cancel. It is stopped on reset and on
+  entering the Editor.
+- **The camera** is opened by an `$effect` on `cameraWanted` and the selected
+  device, live from Setup to Review and released for the Editor.
+- **Blur** follows the camera stream through its own effect
+  (`background-blur`).
 
 ## Ticks
 
 The countdown and recording timers tick here (`countdownValue`,
-`recordingElapsed`), not in the screens, so a screen renders a given moment
-from props and the title follows.
+`recordingElapsed`), not in the screens, so a screen renders a moment from
+props and the title follows it.
 
 ## Full reset (`resetToSetup`)
 
-**Cleared:** the share, preview stream, takes, `editorBlob` and its URL, the
-cut history, the export state, counters, the discard dialog, and OPFS takes
-(`crashStore.clear()`). **Kept:** `micMuted`, `camEnabled`, `blurOn`,
-`blurIntensity`, the selected devices and `ydWelcomed` (see `persistence`).
-The camera stays live for Setup.
+What it clears and keeps is in `docs/features/recording.md`. In code: it stops
+the share and the preview stream, empties `takes`, drops `editorBlob` and
+revokes its URL, resets the cut history, the export state, the counters and the
+discard dialog, and calls `crashStore.clear()`. The persisted settings are
+untouched (`persistence`).
 
 ## First visit
 
-Until `ydWelcomed` is set, Setup carries the welcome (`firstVisit`); it is set
-when the first take starts.
+Until `ydWelcomed` is set, Setup gets `firstVisit`; it is set when the first
+take starts.
 
-## Error boundary
+## Errors
 
 `window.onerror` and `onunhandledrejection` call `showError(error)`, which also
-checks whether the crash store holds takes. `hasError` pre-empts every screen.
-`ErrorScreen` shows the reason in words (`errorReason` in `errors.ts`), "Your
-recording is safe" when it is, Reload YouDemo, Copy error and a collapsed
-Technical details.
+asks the crash store whether takes are saved. `hasError` pre-empts every
+screen. `ErrorScreen` shows `errorReason(error)` from `errors.ts`, "Your
+recording is safe" when takes are saved, Reload YouDemo, Copy error, and
+`errorDetails(error)` under Technical details. Export failures never come here:
+they show in the Editor.
 
 ## Document titles
 
-**No component sets `document.title`.** Every string lives in `titles.ts`
-(`titleFor(state, ctx)`); `+page.svelte` renders it in one `<svelte:head>`. The
-Editor's titles follow its phase: "Joining takes… 64%", "Exporting… 64%",
-"Exported", otherwise "Editing".
+**No component sets `document.title`.** `titleFor(state, ctx)` in `titles.ts`
+builds every title from `title_*` messages (`i18n-messages`), and
+`+page.svelte` renders it in its one `<svelte:head>`. `src/tests/titles.spec.ts`
+covers each state.
 
-## BrowserCheck
+## Browser check
 
-Every probe is an overridable prop, which is what makes it story-testable.
-
-| Check           | API               | Failure means |
-| --------------- | ----------------- | ------------- |
-| Screen capture  | `getDisplayMedia` | blocking      |
-| Media recording | `MediaRecorder`   | blocking      |
-| Camera access   | `getUserMedia`    | limited       |
-| Audio mixing    | `AudioContext`    | limited       |
-
-All pass → `onpass` straight away. **Blocking** (in practice a phone): "YouDemo
-needs a computer", Send the link (Web Share, hidden where `navigator.share` is
-missing) and the link to copy, through `share.ts`. **Limited**: each
-capability in words and "Continue without them".
+`BrowserCheck` takes each probe as a prop with a real default, so every outcome
+is a story. All pass calls `onpass` at once. The link to send or copy goes
+through `share.ts` (`src/tests/share.spec.ts`).

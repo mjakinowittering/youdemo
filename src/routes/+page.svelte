@@ -24,15 +24,25 @@
         type ExportedFile
     } from '$lib/editorMath.js';
     import { errorDetails, errorReason } from '$lib/errors.js';
+    import { m } from '$lib/paraglide/messages.js';
     import {
         DISPLAY_MEDIA_OPTIONS,
         start as recorderStart,
         stop as recorderStop
     } from '$lib/recorder.js';
     import { titleFor } from '$lib/titles.js';
-    import type { AppState, EditorPhase, ExportStep, Take } from '$lib/types.js';
+    import type {
+        AppState,
+        EditorPhase,
+        ExportStep,
+        Take
+    } from '$lib/types.js';
     import { downloadBlob } from '$lib/utils.js';
-    import { renderEditedVideo, stitchSegments, takeDuration } from '$lib/videoStitcher.js';
+    import {
+        renderEditedVideo,
+        stitchSegments,
+        takeDuration
+    } from '$lib/videoStitcher.js';
 
     // Anything unhandled pre-empts every screen with the error screen
     let appError = $state<unknown>(null);
@@ -43,7 +53,9 @@
     function showError(error: unknown) {
         appError = error;
         hasError = true;
-        crashStore.loadSegments().then((saved) => (recordingSafe = saved.length > 0));
+        crashStore
+            .loadSegments()
+            .then((saved) => (recordingSafe = saved.length > 0));
     }
 
     if (typeof window !== 'undefined') {
@@ -140,7 +152,8 @@
     function initialBlurIntensity(): BlurIntensity {
         try {
             const saved = localStorage.getItem('ydBlurIntensity');
-            if (saved === 'light' || saved === 'default' || saved === 'heavy') return saved;
+            if (saved === 'light' || saved === 'default' || saved === 'heavy')
+                return saved;
         } catch {
             /* localStorage unavailable */
         }
@@ -166,7 +179,9 @@
         let cancelled = false;
         let acquired: MediaStream | null = null;
         navigator.mediaDevices
-            .getUserMedia({ video: deviceId ? { deviceId: { ideal: deviceId } } : true })
+            .getUserMedia({
+                video: deviceId ? { deviceId: { ideal: deviceId } } : true
+            })
             .then((stream) => {
                 if (cancelled) {
                     stream.getTracks().forEach((t) => t.stop());
@@ -230,7 +245,8 @@
             ['ydBlurOn', blurOn]
         ];
         try {
-            for (const [key, value] of values) localStorage.setItem(key, String(value));
+            for (const [key, value] of values)
+                localStorage.setItem(key, String(value));
         } catch {
             /* localStorage unavailable */
         }
@@ -260,11 +276,13 @@
         pickError = '';
         let stream: MediaStream;
         try {
-            stream = await navigator.mediaDevices.getDisplayMedia(DISPLAY_MEDIA_OPTIONS);
+            stream = await navigator.mediaDevices.getDisplayMedia(
+                DISPLAY_MEDIA_OPTIONS
+            );
         } catch (err) {
             // Cancelling the picker is not an error
             if (err instanceof Error && err.name !== 'NotAllowedError') {
-                pickError = 'Could not capture screen. Please try again.';
+                pickError = m.setup_pick_error();
             }
             return false;
         }
@@ -298,7 +316,10 @@
         const recovered = await crashStore.loadSegments();
         if (recovered.length > 0) {
             takes = await Promise.all(
-                recovered.map(async (blob) => ({ blob, duration: await takeDuration(blob) }))
+                recovered.map(async (blob) => ({
+                    blob,
+                    duration: await takeDuration(blob)
+                }))
             );
             await goToEditor();
             return;
@@ -517,7 +538,11 @@
         editorPhase = 'exporting';
         resetProgress();
         try {
-            const blob = await renderEditedVideo(editorBlob, cuts, reportProgress);
+            const blob = await renderEditedVideo(
+                editorBlob,
+                cuts,
+                reportProgress
+            );
             downloadBlob(blob, filename);
             exported = { name: filename, edits: cutHistory.edits };
             editorPhase = 'ready';
@@ -533,7 +558,11 @@
 </svelte:head>
 
 {#if hasError}
-    <ErrorScreen reason={errorReason(appError)} details={errorDetails(appError)} {recordingSafe} />
+    <ErrorScreen
+        reason={errorReason(appError)}
+        details={errorDetails(appError)}
+        {recordingSafe}
+    />
 {:else if appState === 'check'}
     <BrowserCheck onpass={handleBrowserPass} />
 {:else if appState === 'setup'}
