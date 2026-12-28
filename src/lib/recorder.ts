@@ -4,7 +4,11 @@ import type { BubblePosition } from '$lib/bubbleGeometry.js';
 import { createBubble, drawComposite, type Bubble } from '$lib/composite.js';
 import type { CompositorMessage } from '$lib/compositor.worker.js';
 import { FRAME_RATE, SAMPLE_INTERVAL } from '$lib/editorMath.js';
-import { canProcessInWorker, frameTrack, trackFrames } from '$lib/trackFrames.js';
+import {
+    canProcessInWorker,
+    frameTrack,
+    trackFrames
+} from '$lib/trackFrames.js';
 import type { Take } from '$lib/types.js';
 import { blackMargins, NO_MARGINS, type Margins } from '$lib/windowCrop.js';
 
@@ -35,13 +39,14 @@ const AUDIO_BITS_PER_SECOND = 128_000;
  * tab stops the live preview being recorded inside itself. Not yet in
  * TypeScript's DOM typings; Chromium supports it.
  */
-export const DISPLAY_MEDIA_OPTIONS: DisplayMediaStreamOptions & { selfBrowserSurface: 'exclude' } =
-    {
-        // The recording is 30 fps; a faster share would only double the encoding
-        video: { frameRate: { max: FRAME_RATE } },
-        audio: true,
-        selfBrowserSurface: 'exclude'
-    };
+export const DISPLAY_MEDIA_OPTIONS: DisplayMediaStreamOptions & {
+    selfBrowserSurface: 'exclude';
+} = {
+    // The recording is 30 fps; a faster share would only double the encoding
+    video: { frameRate: { max: FRAME_RATE } },
+    audio: true,
+    selfBrowserSurface: 'exclude'
+};
 // A keyframe on every editor cell, so export can cut by copying packets: a
 // copied stretch must start on a keyframe. Chrome's default is a single
 // keyframe at the start. Chrome keys the first frame at least this long after
@@ -96,7 +101,10 @@ function getSupportedMimeType(): string {
 }
 
 /** Scale a source resolution down so its longest edge ≤ MAX_DIM, keeping even dimensions. */
-function cappedDimensions(srcW: number, srcH: number): { width: number; height: number } {
+function cappedDimensions(
+    srcW: number,
+    srcH: number
+): { width: number; height: number } {
     const scale = Math.min(1, MAX_DIM / Math.max(srcW, srcH));
     return {
         width: Math.max(2, Math.round((srcW * scale) / 2) * 2),
@@ -121,12 +129,17 @@ function measureMargins(): void {
     tellWorker({ type: 'margins', margins: _margins });
 }
 
-function tellWorker(message: CompositorMessage, transfer: Transferable[] = []): void {
+function tellWorker(
+    message: CompositorMessage,
+    transfer: Transferable[] = []
+): void {
     _worker?.postMessage(message, transfer);
 }
 
 // The frames of a clone of `track`, for the Worker to read; null where unsupported
-function startWorkerTrack(track: MediaStreamTrack): ReadableStream<VideoFrame> | null {
+function startWorkerTrack(
+    track: MediaStreamTrack
+): ReadableStream<VideoFrame> | null {
     const clone = track.clone();
     const frames = trackFrames(clone);
     if (frames) _workerTracks.push(clone);
@@ -146,7 +159,11 @@ function drawFrame(): void {
     if (!_ctx || !_canvas || !_screenVideo) return;
     const picture = (video: HTMLVideoElement | null) =>
         video && video.readyState >= 2
-            ? { source: video, width: video.videoWidth, height: video.videoHeight }
+            ? {
+                  source: video,
+                  width: video.videoWidth,
+                  height: video.videoHeight
+              }
             : null;
     drawComposite(
         _ctx,
@@ -211,8 +228,14 @@ function cleanup(): void {
  * the very track being encoded — for the Recording screen's live preview.
  */
 export async function start(options: RecorderOptions): Promise<MediaStream> {
-    const { screenStream, webcamStream, micDeviceId, bubblePosition, micMuted, camEnabled } =
-        options;
+    const {
+        screenStream,
+        webcamStream,
+        micDeviceId,
+        bubblePosition,
+        micMuted,
+        camEnabled
+    } = options;
     _camEnabled = camEnabled;
     _bubblePos = bubblePosition;
     _chunks = [];
@@ -241,13 +264,17 @@ export async function start(options: RecorderOptions): Promise<MediaStream> {
 
     const screenAudioTracks = screenStream.getAudioTracks();
     if (screenAudioTracks.length) {
-        _audioCtx.createMediaStreamSource(new MediaStream(screenAudioTracks)).connect(_destination);
+        _audioCtx
+            .createMediaStreamSource(new MediaStream(screenAudioTracks))
+            .connect(_destination);
     }
 
     // Webcam video — reuse the stream already acquired upstream. Never open a
     // second camera capture (wasteful, and some webcams reject a concurrent open).
     const webcamVideoStream = options.processedWebcamStream ?? webcamStream;
-    const webcamTrack = camEnabled ? (webcamVideoStream?.getVideoTracks()[0] ?? null) : null;
+    const webcamTrack = camEnabled
+        ? (webcamVideoStream?.getVideoTracks()[0] ?? null)
+        : null;
     const inWorker = canProcessInWorker();
     if (webcamTrack && webcamVideoStream && !inWorker) {
         _webcamVideo = document.createElement('video');
@@ -265,7 +292,9 @@ export async function start(options: RecorderOptions): Promise<MediaStream> {
         _userStream = micStream;
         const audioTracks = micStream.getAudioTracks();
         if (audioTracks.length) {
-            _micNode = _audioCtx.createMediaStreamSource(new MediaStream(audioTracks));
+            _micNode = _audioCtx.createMediaStreamSource(
+                new MediaStream(audioTracks)
+            );
             if (!micMuted) _micNode.connect(_destination);
         }
     } catch {
@@ -279,7 +308,9 @@ export async function start(options: RecorderOptions): Promise<MediaStream> {
 
     // A window share is recorded without its shadow margin, measured again
     // whenever the window is resized; the canvas keeps its first size
-    _isWindowShare = screenStream.getVideoTracks()[0]?.getSettings().displaySurface === 'window';
+    _isWindowShare =
+        screenStream.getVideoTracks()[0]?.getSettings().displaySurface ===
+        'window';
     measureMargins();
     _screenVideo.addEventListener('resize', measureMargins);
 
@@ -292,7 +323,8 @@ export async function start(options: RecorderOptions): Promise<MediaStream> {
 
     const screenTrack = screenStream.getVideoTracks()[0];
     const output = inWorker ? frameTrack() : null;
-    const screenFrames = output && screenTrack ? startWorkerTrack(screenTrack) : null;
+    const screenFrames =
+        output && screenTrack ? startWorkerTrack(screenTrack) : null;
     let videoTrack: MediaStreamTrack;
     if (output && screenFrames) {
         // The Worker draws every screen frame as it arrives. A timer of our own
@@ -301,10 +333,14 @@ export async function start(options: RecorderOptions): Promise<MediaStream> {
         const webcamFrames = webcamTrack ? startWorkerTrack(webcamTrack) : null;
         // What the screen shows now, in case it stays still and sends nothing
         const firstScreen = new VideoFrame(_screenVideo);
-        _worker = new Worker(new URL('./compositor.worker.ts', import.meta.url), {
-            type: 'module'
-        });
-        _worker.onerror = (e) => console.error('The recording stopped drawing:', e.message);
+        _worker = new Worker(
+            new URL('./compositor.worker.ts', import.meta.url),
+            {
+                type: 'module'
+            }
+        );
+        _worker.onerror = (e) =>
+            console.error('The recording stopped drawing:', e.message);
         tellWorker(
             {
                 type: 'start',
@@ -320,7 +356,12 @@ export async function start(options: RecorderOptions): Promise<MediaStream> {
                 frameMs: FRAME_MS,
                 quietMs: SCREEN_QUIET_MS
             },
-            [screenFrames, ...(webcamFrames ? [webcamFrames] : []), firstScreen, output.writable]
+            [
+                screenFrames,
+                ...(webcamFrames ? [webcamFrames] : []),
+                firstScreen,
+                output.writable
+            ]
         );
         _outputTrack = videoTrack = output.track;
     } else {
@@ -330,7 +371,8 @@ export async function start(options: RecorderOptions): Promise<MediaStream> {
         _canvas.width = width;
         _canvas.height = height;
         _ctx = _canvas.getContext('2d', { alpha: false })!;
-        if (_webcamVideo) _bubble = createBubble(document.createElement('canvas'), height);
+        if (_webcamVideo)
+            _bubble = createBubble(document.createElement('canvas'), height);
         // 0 = manual frame control: drawFrame() asks for each frame
         _canvasCaptureTrack = _canvas
             .captureStream(0)
@@ -340,10 +382,15 @@ export async function start(options: RecorderOptions): Promise<MediaStream> {
     }
 
     // The composited video + mixed audio → MediaRecorder
-    const recorded = new MediaStream([videoTrack, ..._destination.stream.getAudioTracks()]);
+    const recorded = new MediaStream([
+        videoTrack,
+        ..._destination.stream.getAudioTracks()
+    ]);
 
     // Not yet in TypeScript's DOM typings; Chromium supports it.
-    const mediaOptions: MediaRecorderOptions & { videoKeyFrameIntervalDuration: number } = {
+    const mediaOptions: MediaRecorderOptions & {
+        videoKeyFrameIntervalDuration: number;
+    } = {
         mimeType: getSupportedMimeType(),
         videoBitsPerSecond: VIDEO_BITS_PER_SECOND,
         audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
@@ -364,7 +411,10 @@ export function stop(): Promise<Take> {
     const durationMs = Date.now() - _recordingStartTime;
     return new Promise((resolve) => {
         if (!_recorder) {
-            resolve({ blob: new Blob([], { type: 'video/webm' }), duration: 0 });
+            resolve({
+                blob: new Blob([], { type: 'video/webm' }),
+                duration: 0
+            });
             return;
         }
         stopDrawing();

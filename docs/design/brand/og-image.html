@@ -33,7 +33,8 @@
                 --rec: #e5484d;
                 --scrim: rgba(23, 21, 31, 0.45);
                 --font-sans: Figtree, ui-sans-serif, system-ui, sans-serif;
-                --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                --font-mono:
+                    ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
                 --shadow-offset: 0 4px 0 #17151f;
                 --shadow-offset-sm: 0 3px 0 #17151f;
                 --shadow-offset-press: 0 2px 0 #17151f;
@@ -519,7 +520,8 @@
                 border: 1.5px solid var(--ink);
                 border-radius: 9999px;
                 background:
-                    linear-gradient(var(--accent), var(--accent)) 0 / var(--p, 15%) 100% no-repeat,
+                    linear-gradient(var(--accent), var(--accent)) 0 /
+                        var(--p, 15%) 100% no-repeat,
                     var(--card);
             }
             .range::-webkit-slider-thumb {
@@ -691,7 +693,14 @@
                             class="i"
                             aria-hidden="true"
                         >
-                            <rect x="2" y="2" width="13" height="13" rx="3.5" fill="var(--ink)" />
+                            <rect
+                                x="2"
+                                y="2"
+                                width="13"
+                                height="13"
+                                rx="3.5"
+                                fill="var(--ink)"
+                            />
                             <rect
                                 x="1.5"
                                 y="1.5"
@@ -745,12 +754,24 @@
                         font-size: 22px;
                     "
                 >
-                    Screen and camera recording in your browser. Nothing is uploaded.
+                    Screen and camera recording in your browser. Nothing is
+                    uploaded.
                 </p>
-                <div style="position: absolute; left: 600px; top: 110px; transform: rotate(3deg)">
+                <div
+                    style="
+                        position: absolute;
+                        left: 600px;
+                        top: 110px;
+                        transform: rotate(3deg);
+                    "
+                >
                     <div
                         class="card card--lift"
-                        style="width: 560px; overflow: hidden; border-radius: 14px"
+                        style="
+                            width: 560px;
+                            overflow: hidden;
+                            border-radius: 14px;
+                        "
                     >
                         <div class="pip-bar" style="height: 34px">
                             <span
@@ -818,7 +839,9 @@
                                     "
                                 ></div>
                             </div>
-                            <div style="display: flex; height: calc(100% - 25px)">
+                            <div
+                                style="display: flex; height: calc(100% - 25px)"
+                            >
                                 <div
                                     style="
                                         width: 102px;
@@ -891,7 +914,10 @@
                                     <div
                                         style="
                                             display: grid;
-                                            grid-template-columns: repeat(3, minmax(0, 1fr));
+                                            grid-template-columns: repeat(
+                                                3,
+                                                minmax(0, 1fr)
+                                            );
                                             gap: 9px;
                                         "
                                     >
@@ -1078,7 +1104,14 @@
                         </div>
                     </div>
                 </div>
-                <div style="position: absolute; left: 560px; top: 420px; transform: rotate(-2deg)">
+                <div
+                    style="
+                        position: absolute;
+                        left: 560px;
+                        top: 420px;
+                        transform: rotate(-2deg);
+                    "
+                >
                     <div
                         class="notice"
                         role="status"

@@ -6,8 +6,8 @@
     "scripts": {
         "dev": "vite dev",
         "build": "vite build",
-        "postbuild": "node scripts/copy-mediapipe-wasm.js",
-        "preview": "node scripts/serve-build.js",
+        "postbuild": "node scripts/copy-mediapipe-wasm.ts",
+        "preview": "node scripts/serve-build.ts",
         "prepare": "svelte-kit sync || echo ''",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -18,7 +18,7 @@
         "test:e2e": "playwright test",
         "storybook": "storybook dev -p 6006",
         "build-storybook": "storybook build",
-        "compare": "storybook build --quiet -o .storybook-static && node scripts/compare.mjs"
+        "compare": "node scripts/compare.ts"
     },
     "devDependencies": {
         "@chromatic-com/storybook": "^5.2.1",
@@ -28,6 +28,7 @@
         "@hugeicons/core-free-icons": "^4.3.5",
         "@hugeicons/svelte": "^1.1.5",
         "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+        "@inlang/paraglide-js": "^3.2.2",
         "@internationalized/date": "^3.12.1",
         "@lucide/svelte": "^1.59.0",
         "@playwright/test": "^1.63.0",
@@ -42,6 +43,7 @@
         "@tailwindcss/typography": "^0.5.19",
         "@tailwindcss/vite": "^4.2.2",
         "@types/node": "^22",
+        "@types/pngjs": "^6.0.5",
         "@vitest/browser-playwright": "^4.1.3",
         "@vitest/coverage-v8": "^4.1.3",
         "bits-ui": "^2.18.1",

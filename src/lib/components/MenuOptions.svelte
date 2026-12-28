@@ -23,5 +23,6 @@
     {/each}
 </DropdownMenu.RadioGroup>
 {#if options.length === 0 && empty}
-    <DropdownMenu.Item disabled class={menuItemClass}>{empty}</DropdownMenu.Item>
+    <DropdownMenu.Item disabled class={menuItemClass}>{empty}</DropdownMenu.Item
+    >
 {/if}

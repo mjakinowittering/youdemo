@@ -24,12 +24,19 @@ export interface Inspection {
 declare const Mediabunny: typeof MB;
 
 // Serialised into the page by page.evaluate, so it must be self-contained.
-async function inspectInPage(args: { url: string; barcode: typeof BARCODE }): Promise<Inspection> {
+async function inspectInPage(args: {
+    url: string;
+    barcode: typeof BARCODE;
+}): Promise<Inspection> {
     const { url, barcode } = args;
     const blob = await (await fetch(url)).blob();
     const bytes = new Uint8Array(await blob.arrayBuffer());
 
-    function readCode(ctx: OffscreenCanvasRenderingContext2D, w: number, h: number): number {
+    function readCode(
+        ctx: OffscreenCanvasRenderingContext2D,
+        w: number,
+        h: number
+    ): number {
         const block = (barcode.width * w) / barcode.bits;
         const y = Math.round(barcode.y * h);
         let code = 0;
@@ -45,8 +52,12 @@ async function inspectInPage(args: { url: string; barcode: typeof BARCODE }): Pr
     }
 
     async function sha(data: Uint8Array): Promise<string> {
-        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data as BufferSource));
-        return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
+        const digest = new Uint8Array(
+            await crypto.subtle.digest('SHA-256', data as BufferSource)
+        );
+        return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join(
+            ''
+        );
     }
 
     // EBML ID of the Cues element.
@@ -66,8 +77,14 @@ async function inspectInPage(args: { url: string; barcode: typeof BARCODE }): Pr
     const height = videoTrack.displayHeight;
 
     const packets: Inspection['packets'] = [];
-    for await (const p of new Mediabunny.EncodedPacketSink(videoTrack).packets()) {
-        packets.push({ ts: p.timestamp, key: p.type === 'key', hash: await sha(p.data) });
+    for await (const p of new Mediabunny.EncodedPacketSink(
+        videoTrack
+    ).packets()) {
+        packets.push({
+            ts: p.timestamp,
+            key: p.type === 'key',
+            hash: await sha(p.data)
+        });
     }
 
     let audio: Inspection['audio'] = null;
@@ -76,7 +93,9 @@ async function inspectInPage(args: { url: string; barcode: typeof BARCODE }): Pr
         let n = 0;
         let start = Infinity;
         let end = -Infinity;
-        for await (const p of new Mediabunny.EncodedPacketSink(audioTrack).packets()) {
+        for await (const p of new Mediabunny.EncodedPacketSink(
+            audioTrack
+        ).packets()) {
             n++;
             start = Math.min(start, p.timestamp);
             end = Math.max(end, p.timestamp + p.duration);
@@ -87,9 +106,14 @@ async function inspectInPage(args: { url: string; barcode: typeof BARCODE }): Pr
     const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
     const frames: Inspection['frames'] = [];
-    for await (const sample of new Mediabunny.VideoSampleSink(videoTrack).samples()) {
+    for await (const sample of new Mediabunny.VideoSampleSink(
+        videoTrack
+    ).samples()) {
         sample.draw(ctx, 0, 0, width, height);
-        frames.push({ ts: sample.timestamp, code: readCode(ctx, width, height) });
+        frames.push({
+            ts: sample.timestamp,
+            code: readCode(ctx, width, height)
+        });
         sample.close();
     }
 
@@ -110,7 +134,9 @@ async function inspectInPage(args: { url: string; barcode: typeof BARCODE }): Pr
     }
     const result: Inspection = {
         duration: loaded ? video.duration : NaN,
-        playError: video.error ? video.error.message || `code ${video.error.code}` : null,
+        playError: video.error
+            ? video.error.message || `code ${video.error.code}`
+            : null,
         hasCues,
         width,
         height,
@@ -136,16 +162,23 @@ export class Inspector {
     static async open(page: Page): Promise<Inspector> {
         const inspector = new Inspector(page);
         await page.route('**/__e2e__/**', (route) => {
-            const name = new URL(route.request().url()).pathname.split('/').pop()!;
+            const name = new URL(route.request().url()).pathname
+                .split('/')
+                .pop()!;
             const body = inspector.files.get(name);
             if (name === 'inspect') {
-                return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
+                return route.fulfill({
+                    contentType: 'text/html',
+                    body: '<!doctype html>'
+                });
             }
             if (!body) return route.fulfill({ status: 404 });
             return route.fulfill({ contentType: 'video/webm', body });
         });
         await page.goto('__e2e__/inspect');
-        await page.addScriptTag({ path: 'node_modules/mediabunny/dist/bundles/mediabunny.cjs' });
+        await page.addScriptTag({
+            path: 'node_modules/mediabunny/dist/bundles/mediabunny.cjs'
+        });
         return inspector;
     }
 

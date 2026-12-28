@@ -12,6 +12,7 @@
     import { Button } from '$lib/components/ui/button/index.js';
     import * as Tooltip from '$lib/components/ui/tooltip/index.js';
 
+    import { m } from '$lib/paraglide/messages.js';
     import { canShare, copyLink, displayUrl, shareLink } from '$lib/share.js';
 
     import Icon from './Icon.svelte';
@@ -23,7 +24,8 @@
         hasScreenCapture = !!navigator.mediaDevices?.getDisplayMedia,
         hasMediaRecorder = typeof MediaRecorder !== 'undefined',
         hasCameraAccess = !!navigator.mediaDevices?.getUserMedia,
-        hasAudioMixing = typeof AudioContext !== 'undefined' || 'webkitAudioContext' in window,
+        hasAudioMixing = typeof AudioContext !== 'undefined' ||
+            'webkitAudioContext' in window,
         url = location.href,
         shareable = canShare(navigator)
     }: {
@@ -64,11 +66,15 @@
             <Icon icon={ArrowRight01Icon} size={20} />
             <Icon icon={LaptopIcon} size={36} />
         </div>
-        <h1 class="text-screen text-[30px] text-balance">YouDemo needs a computer</h1>
+        <h1 class="text-screen text-[30px] text-balance">
+            {m.check_phone_title()}
+        </h1>
         <p class="text-body text-yd-muted">
-            YouDemo records your screen, and phones and tablets don't let websites do that.
+            {m.check_phone_description()}
         </p>
-        <p class="text-body text-yd-muted">Open it on a computer in Chrome, Edge or Arc.</p>
+        <p class="text-body text-yd-muted">
+            {m.check_phone_browsers()}
+        </p>
         {#if shareable}
             <Button
                 variant="primary"
@@ -76,15 +82,19 @@
                 class="w-full"
                 onclick={() => shareLink(navigator, url)}
             >
-                <Icon icon={Share08Icon} />Send the link to my computer
+                <Icon icon={Share08Icon} />{m.check_send_link()}
             </Button>
         {/if}
         <div
             class="flex flex-col gap-2.5 rounded-card border-[1.5px] border-solid border-yd-ink bg-yd-card px-4 py-3.5"
         >
-            <span class="text-meta text-yd-muted uppercase">Or copy the link</span>
+            <span class="text-meta text-yd-muted uppercase"
+                >{m.check_copy_link_label()}</span
+            >
             <div class="flex items-center gap-2.5">
-                <span class="min-w-0 flex-1 text-button font-semibold wrap-anywhere select-all">
+                <span
+                    class="min-w-0 flex-1 text-button font-semibold wrap-anywhere select-all"
+                >
                     {displayUrl(url)}
                 </span>
                 <Tooltip.Root open={copied}>
@@ -94,7 +104,7 @@
                                 {...props}
                                 variant="ghost"
                                 size="icon"
-                                aria-label="Copy link"
+                                aria-label={m.check_copy_link()}
                                 onclick={copy}
                             >
                                 <Icon icon={Copy01Icon} />
@@ -102,36 +112,56 @@
                         {/snippet}
                     </Tooltip.Trigger>
                     <Tooltip.Content class={tooltipClass} arrowClasses="hidden"
-                        >Copied</Tooltip.Content
+                        >{m.check_copied()}</Tooltip.Content
                     >
                 </Tooltip.Root>
             </div>
         </div>
         <p class="mt-auto text-small text-yd-muted">
-            Nothing is uploaded. YouDemo runs entirely in your browser.
+            {m.check_private_note()}
         </p>
     </section>
 {:else if !allPass}
     <!-- Camera or audio mixing is missing: say which, in words, and carry on -->
     <section data-section="stage" class="flex min-h-0 flex-1 bg-yd-sand">
         <div class="m-auto flex w-140 flex-col gap-5.5">
-            <Pill variant="sand" class="self-start">Browser check</Pill>
-            <h1 class="text-screen text-balance">Some features aren't available in this browser</h1>
+            <Pill variant="sand" class="self-start"
+                >{m.check_limited_label()}</Pill
+            >
+            <h1 class="text-screen text-balance">
+                {m.check_limited_title()}
+            </h1>
             <p class="text-lead text-yd-muted">
-                You can still record your screen, just without your camera or system audio. Updating
-                Chrome, Edge or Arc usually fixes this.
+                {m.check_limited_description()}
             </p>
             <StatusList
                 rows={[
-                    { name: 'Screen capture', available: hasScreenCapture },
-                    { name: 'Recording', available: hasMediaRecorder },
-                    { name: 'Camera', available: hasCameraAccess, optional: true },
-                    { name: 'System audio mixing', available: hasAudioMixing, optional: true }
+                    {
+                        name: m.check_screen_capture_label(),
+                        available: hasScreenCapture
+                    },
+                    {
+                        name: m.check_recording_label(),
+                        available: hasMediaRecorder
+                    },
+                    {
+                        name: m.check_camera_label(),
+                        available: hasCameraAccess,
+                        optional: true
+                    },
+                    {
+                        name: m.check_audio_mixing_label(),
+                        available: hasAudioMixing,
+                        optional: true
+                    }
                 ]}
             />
             <div class="flex items-center">
                 <Button variant="primary" onclick={onpass}>
-                    Continue without them<Icon icon={ArrowRight01Icon} size={18} />
+                    {m.check_continue()}<Icon
+                        icon={ArrowRight01Icon}
+                        size={18}
+                    />
                 </Button>
             </div>
         </div>

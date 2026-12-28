@@ -5,6 +5,7 @@
     import { Button } from '$lib/components/ui/button/index.js';
     import { Slider } from '$lib/components/ui/slider/index.js';
 
+    import { m } from '$lib/paraglide/messages.js';
     import { cn } from '$lib/utils.js';
 
     interface Props {
@@ -44,7 +45,7 @@
         variant="ghost"
         size="icon"
         {disabled}
-        aria-label={paused ? 'Play' : 'Pause'}
+        aria-label={paused ? m.scrubber_play() : m.scrubber_pause()}
         onclick={ontoggleplay}
     >
         <Icon icon={paused ? PlayIcon : PauseIcon} />
@@ -56,7 +57,7 @@
         max={100}
         step={0.1}
         {disabled}
-        aria-label="Seek"
+        aria-label={m.scrubber_seek_label()}
         onValueChange={onseek}
         class="m-0.5 h-3 flex-1 rounded-full border-[1.5px] border-solid border-yd-ink bg-yd-card **:data-[slot=slider-range]:bg-yd-accent *:data-[slot=slider-thumb]:size-5.5 *:data-[slot=slider-thumb]:border-2 *:data-[slot=slider-thumb]:border-solid *:data-[slot=slider-thumb]:border-yd-ink *:data-[slot=slider-thumb]:bg-yd-card *:data-[slot=slider-thumb]:shadow-offset-press *:data-[slot=slider-thumb]:ring-0 *:data-[slot=slider-thumb]:transition-none *:data-[slot=slider-thumb]:disabled:opacity-100 *:data-[slot=slider-track]:h-full *:data-[slot=slider-track]:bg-transparent data-disabled:opacity-100"
     />

@@ -36,7 +36,9 @@ export function cn(...inputs: ClassValue[]) {
 export const tv = createTV({ twMergeConfig });
 
 /** `{@attach}` factory: plays a MediaStream in a `<video>`, detaching it on teardown. */
-export function srcObject(stream: MediaStream | null): (node: HTMLVideoElement) => () => void {
+export function srcObject(
+    stream: MediaStream | null
+): (node: HTMLVideoElement) => () => void {
     return (node) => {
         node.srcObject = stream;
         return () => {
@@ -68,6 +70,10 @@ export function downloadBlob(blob: Blob, filename: string): void {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type WithoutChild<T> = T extends { child?: any } ? Omit<T, 'child'> : T;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type WithoutChildren<T> = T extends { children?: any } ? Omit<T, 'children'> : T;
+export type WithoutChildren<T> = T extends { children?: any }
+    ? Omit<T, 'children'>
+    : T;
 export type WithoutChildrenOrChild<T> = WithoutChildren<WithoutChild<T>>;
-export type WithElementRef<T, U extends HTMLElement = HTMLElement> = T & { ref?: U | null };
+export type WithElementRef<T, U extends HTMLElement = HTMLElement> = T & {
+    ref?: U | null;
+};

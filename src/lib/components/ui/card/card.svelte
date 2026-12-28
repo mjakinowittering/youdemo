@@ -9,7 +9,9 @@
         children,
         size = 'default',
         ...restProps
-    }: WithElementRef<HTMLAttributes<HTMLDivElement>> & { size?: 'default' | 'sm' } = $props();
+    }: WithElementRef<HTMLAttributes<HTMLDivElement>> & {
+        size?: 'default' | 'sm';
+    } = $props();
 </script>
 
 <div

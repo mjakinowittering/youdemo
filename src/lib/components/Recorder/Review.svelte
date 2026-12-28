@@ -15,6 +15,7 @@
 
     import type { BlurIntensity } from '$lib/blurProcessor.js';
     import type { BubblePosition } from '$lib/bubbleGeometry.js';
+    import { m } from '$lib/paraglide/messages.js';
     import { formatElapsed } from '$lib/titles.js';
     import { cn, srcObject } from '$lib/utils.js';
 
@@ -71,19 +72,20 @@
     }: Props = $props();
 
     let total = $derived(formatElapsed(takes.reduce((sum, d) => sum + d, 0)));
-    let heading = $derived(
-        `${takes.length} ${takes.length === 1 ? 'take' : 'takes'}, ${total} in total`
-    );
-    let discardBody = $derived(
-        `${takes.length === 1 ? 'The take' : takes.length === 2 ? 'Both takes' : `All ${takes.length} takes`} (${total}) ${takes.length === 1 ? 'is' : 'are'} deleted from this browser, including the copy kept in case it crashes. This can't be undone.`
-    );
+    let heading = $derived(m.review_heading({ count: takes.length, total }));
+    let discardBody = $derived(m.discard_body({ count: takes.length, total }));
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
-    <section data-section="stage" class="relative flex min-h-0 flex-1 bg-yd-sand">
+    <section
+        data-section="stage"
+        class="relative flex min-h-0 flex-1 bg-yd-sand"
+    >
         <div class="m-auto flex flex-col gap-6">
             <div class="flex flex-col gap-1.5">
-                <span class="text-meta text-yd-muted uppercase">Recording paused</span>
+                <span class="text-meta text-yd-muted uppercase"
+                    >{m.review_paused_label()}</span
+                >
                 <h1 class="text-screen text-balance">{heading}</h1>
             </div>
 
@@ -105,7 +107,7 @@
                                 autoplay
                                 muted
                                 playsinline
-                                aria-label="What the next take shares"
+                                aria-label={m.review_next_share_preview_label()}
                                 class="absolute inset-0 size-full object-cover"
                             ></video>
                         {:else}
@@ -133,12 +135,14 @@
                         <Icon icon={ComputerScreenShareIcon} />
                         {#if shareLabel}
                             <!-- A long window or tab name is cut short, never Change -->
-                            <span class="min-w-0 truncate text-small text-yd-ink">
-                                Next take shares <b>{shareLabel}</b>
+                            <span
+                                class="min-w-0 truncate text-small text-yd-ink"
+                            >
+                                {m.review_next_share()} <b>{shareLabel}</b>
                             </span>
                         {:else}
                             <span class="text-small text-yd-ink">
-                                Next take: choose what to share
+                                {m.review_next_share_empty()}
                             </span>
                         {/if}
                         <span class="flex-1"></span>
@@ -147,25 +151,36 @@
                             class="min-h-8 shrink-0 text-small"
                             onclick={onchangeshare}
                         >
-                            {shareLabel ? 'Change' : 'Choose'}
+                            {shareLabel
+                                ? m.review_change_share()
+                                : m.review_choose_share()}
                         </Button>
                     </div>
 
                     {#if camEnabled}
-                        <p class="flex items-center gap-2 text-small text-yd-muted">
+                        <p
+                            class="flex items-center gap-2 text-small text-yd-muted"
+                        >
                             <Icon icon={Move01Icon} size={18} />
-                            Drag the bubble to move it for your next take. It snaps to the dashed spots.
+                            {m.review_drag_note()}
                         </p>
                     {/if}
                 </div>
 
                 <div class="flex w-95 flex-col gap-3">
                     <div class="flex h-87 flex-col gap-5">
-                        <ListCard label="Takes" class="min-h-0 flex-1">
+                        <ListCard
+                            label={m.review_takes_label()}
+                            class="min-h-0 flex-1"
+                        >
                             {#each takes as duration, i (i)}
                                 <li>
                                     <Icon icon={VideoReplayIcon} size={22} />
-                                    <span class="font-semibold">Take {i + 1}</span>
+                                    <span class="font-semibold"
+                                        >{m.review_take_label({
+                                            take: i + 1
+                                        })}</span
+                                    >
                                     <span class="flex-1"></span>
                                     <span class="text-small text-yd-muted">
                                         {formatElapsed(duration)}
@@ -173,8 +188,16 @@
                                 </li>
                             {/each}
                             {#snippet footer()}
-                                <Button variant="ghost" class="w-full" onclick={onrecord}>
-                                    <Icon icon={RecordIcon} />Record take {takes.length + 1}
+                                <Button
+                                    variant="ghost"
+                                    class="w-full"
+                                    onclick={onrecord}
+                                >
+                                    <Icon
+                                        icon={RecordIcon}
+                                    />{m.review_record_take({
+                                        take: takes.length + 1
+                                    })}
                                 </Button>
                             {/snippet}
                         </ListCard>
@@ -184,15 +207,20 @@
                             class="w-full"
                             onclick={() => (discardOpen = true)}
                         >
-                            <Icon icon={Delete02Icon} />Discard recording
+                            <Icon icon={Delete02Icon} />{m.review_discard()}
                         </Button>
                         <div
                             role="separator"
                             class="border-t-[1.5px] border-solid border-yd-ink"
                         ></div>
                     </div>
-                    <Button variant="primary" size="lg" class="min-h-14 w-full" onclick={onedit}>
-                        <Icon icon={ScissorIcon} />Edit and export
+                    <Button
+                        variant="primary"
+                        size="lg"
+                        class="min-h-14 w-full"
+                        onclick={onedit}
+                    >
+                        <Icon icon={ScissorIcon} />{m.review_edit()}
                     </Button>
                 </div>
             </div>
@@ -204,10 +232,10 @@
 
 <ConfirmDialog
     bind:open={discardOpen}
-    title="Discard this recording?"
+    title={m.discard_title()}
     body={discardBody}
-    cancelLabel="Keep recording"
-    confirmLabel="Discard"
+    cancelLabel={m.review_discard_cancel()}
+    confirmLabel={m.discard_confirm()}
     confirmIcon={Delete02Icon}
     tone="danger"
     onconfirm={ondiscard}

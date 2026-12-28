@@ -2,6 +2,7 @@
  * Errors in words: what went wrong, said plainly, for the error screen and the
  * export-failed card. The technical message and stack still show underneath.
  */
+import { m } from '$lib/paraglide/messages.js';
 
 /** The error's name, from an Error or anything else thrown. */
 function nameOf(error: unknown): string {
@@ -16,15 +17,15 @@ function messageOf(error: unknown): string {
 export function errorReason(error: unknown): string {
     switch (nameOf(error)) {
         case 'NotReadableError':
-            return "YouDemo couldn't start your camera. Another app might be using it.";
+            return m.error_camera_busy();
         case 'NotAllowedError':
-            return "YouDemo wasn't allowed to use your camera or microphone.";
+            return m.error_not_allowed();
         case 'NotFoundError':
-            return "YouDemo couldn't find a camera or microphone.";
+            return m.error_not_found();
         case 'QuotaExceededError':
-            return "This device doesn't have enough space left for YouDemo.";
+            return m.error_no_space();
         default:
-            return 'YouDemo ran into an unexpected error.';
+            return m.error_unexpected();
     }
 }
 
@@ -32,12 +33,12 @@ export function errorReason(error: unknown): string {
 export function exportFailureReason(error: unknown): string {
     const text = `${nameOf(error)} ${messageOf(error)}`.toLowerCase();
     if (text.includes('memory') || nameOf(error) === 'RangeError') {
-        return 'The browser ran out of memory while applying your cut.';
+        return m.export_error_memory();
     }
     if (nameOf(error) === 'QuotaExceededError') {
-        return "There isn't enough space on this device to save the file.";
+        return m.export_error_space();
     }
-    return 'Something stopped the file from being written.';
+    return m.export_error_write();
 }
 
 /** The error, with its stack, as copied by Copy error. */

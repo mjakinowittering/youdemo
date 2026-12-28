@@ -20,7 +20,8 @@ export interface Take {
  * Every step of the user journey. Owned as `$state` by `+page.svelte`, which
  * renders the matching screen; `titles.ts` maps each one to a document title.
  */
-export type AppState = 'check' | 'setup' | 'countdown' | 'recording' | 'review' | 'editor';
+export type AppState =
+    'check' | 'setup' | 'countdown' | 'recording' | 'review' | 'editor';
 
 /**
  * The Editor's phases. It mounts at once: `joining` while several takes are

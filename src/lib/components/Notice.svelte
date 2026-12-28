@@ -6,6 +6,7 @@
     import { Alert } from '$lib/components/ui/alert/index.js';
     import { Button } from '$lib/components/ui/button/index.js';
 
+    import { m } from '$lib/paraglide/messages.js';
     import { cn } from '$lib/utils.js';
 
     import Icon from './Icon.svelte';
@@ -19,7 +20,13 @@
         children: Snippet;
     }
 
-    let { icon, title, ondismiss, class: className, children }: Props = $props();
+    let {
+        icon,
+        title,
+        ondismiss,
+        class: className,
+        children
+    }: Props = $props();
 </script>
 
 <!-- Success notice: tint ground, ink outline, radius 14 -->
@@ -41,7 +48,12 @@
         <p class="text-body text-yd-ink">{@render children()}</p>
         {#if ondismiss}
             <span class="flex-1"></span>
-            <Button variant="ghost" size="icon" aria-label="Dismiss" onclick={ondismiss}>
+            <Button
+                variant="ghost"
+                size="icon"
+                aria-label={m.notice_dismiss()}
+                onclick={ondismiss}
+            >
                 <Icon icon={Cancel01Icon} size={18} />
             </Button>
         {/if}

@@ -9,6 +9,8 @@
     import TechnicalDetails from '$lib/components/TechnicalDetails.svelte';
     import { Button } from '$lib/components/ui/button/index.js';
 
+    import { m } from '$lib/paraglide/messages.js';
+
     import Icon from './Icon.svelte';
     import Notice from './Notice.svelte';
 
@@ -27,24 +29,30 @@
 <section data-section="stage" class="relative flex min-h-0 flex-1 bg-yd-sand">
     <div class="m-auto flex w-150 flex-col gap-[22px]">
         <Icon icon={Alert02Icon} size={48} class="text-yd-danger" />
-        <h1 class="text-screen text-balance">Something went wrong</h1>
+        <h1 class="text-screen text-balance">{m.error_screen_title()}</h1>
         <p class="text-lead text-yd-muted">{reason}</p>
         {#if recordingSafe}
-            <Notice icon={SecurityCheckIcon} title="Your recording is safe">
-                Every take is saved in this browser as you record. Reload and YouDemo opens it in
-                the editor.
+            <Notice
+                icon={SecurityCheckIcon}
+                title={m.error_screen_safe_title()}
+            >
+                {m.error_screen_safe_description()}
             </Notice>
         {/if}
         <div class="flex items-center gap-3.5">
-            <Button variant="primary" size="lg" onclick={() => location.reload()}>
-                <Icon icon={RefreshIcon} />Reload YouDemo
+            <Button
+                variant="primary"
+                size="lg"
+                onclick={() => location.reload()}
+            >
+                <Icon icon={RefreshIcon} />{m.error_screen_reload()}
             </Button>
             <Button
                 variant="ghost"
                 size="lg"
                 onclick={() => navigator.clipboard?.writeText(details)}
             >
-                <Icon icon={Copy01Icon} />Copy error
+                <Icon icon={Copy01Icon} />{m.error_screen_copy()}
             </Button>
         </div>
         <TechnicalDetails

@@ -23,7 +23,9 @@ export async function saveSegment(index: number, blob: Blob): Promise<void> {
     const root = await getRoot();
     if (!root) return;
     try {
-        const handle = await root.getFileHandle(fileName(index), { create: true });
+        const handle = await root.getFileHandle(fileName(index), {
+            create: true
+        });
         const writable = await handle.createWritable();
         await writable.write(blob);
         await writable.close();

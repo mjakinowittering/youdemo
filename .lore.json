@@ -1,0 +1,12 @@
+{
+    "repo": "https://github.com/mjakinowittering/lore",
+    "layers": ["core", "svelte", "pages"],
+    "commit": "043b4691786b19aa357b71fcca6d000a44cd56b0",
+    "seeded": [
+        "CLAUDE.md",
+        "docs/features/README.md",
+        "docs/design/README.md",
+        "docs/design/reference/README.md",
+        "docs/design/reference/manifest.json"
+    ]
+}

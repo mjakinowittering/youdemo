@@ -7,22 +7,32 @@
 interface TrackProcessor {
     readable: ReadableStream<VideoFrame>;
 }
-type TrackProcessorConstructor = new (init: { track: MediaStreamTrack }) => TrackProcessor;
+type TrackProcessorConstructor = new (init: {
+    track: MediaStreamTrack;
+}) => TrackProcessor;
 
 interface TrackGenerator extends MediaStreamTrack {
     writable: WritableStream<VideoFrame>;
 }
-type TrackGeneratorConstructor = new (init: { kind: 'video' }) => TrackGenerator;
+type TrackGeneratorConstructor = new (init: {
+    kind: 'video';
+}) => TrackGenerator;
 
 function globalConstructor(name: string): unknown {
-    const found: unknown = (globalThis as unknown as Record<string, unknown>)[name];
+    const found: unknown = (globalThis as unknown as Record<string, unknown>)[
+        name
+    ];
     return typeof found === 'function' ? found : null;
 }
 
 /** The frames `track` delivers, as they arrive; null where the browser can't hand them over. */
-export function trackFrames(track: MediaStreamTrack): ReadableStream<VideoFrame> | null {
+export function trackFrames(
+    track: MediaStreamTrack
+): ReadableStream<VideoFrame> | null {
     const Processor = globalConstructor('MediaStreamTrackProcessor');
-    return Processor ? new (Processor as TrackProcessorConstructor)({ track }).readable : null;
+    return Processor
+        ? new (Processor as TrackProcessorConstructor)({ track }).readable
+        : null;
 }
 
 /** A video track showing whatever frames are written to it; null where unsupported. */
@@ -32,7 +42,9 @@ export function frameTrack(): {
 } | null {
     const Generator = globalConstructor('MediaStreamTrackGenerator');
     if (!Generator) return null;
-    const track = new (Generator as TrackGeneratorConstructor)({ kind: 'video' });
+    const track = new (Generator as TrackGeneratorConstructor)({
+        kind: 'video'
+    });
     return { track, writable: track.writable };
 }
 

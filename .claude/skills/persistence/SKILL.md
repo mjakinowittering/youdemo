@@ -1,99 +1,75 @@
 ---
 name: persistence
-description: Everything YouDemo stores in the browser — OPFS crash recovery via crashStore.ts, the deviceStore rune store, and the full inventory of yd* localStorage keys plus their naming convention. Load when adding or renaming a stored value, changing what survives a reset or reload, or working on crash recovery.
+description: >-
+    Everything YouDemo stores in the browser: OPFS crash recovery through
+    crashStore.ts, the deviceStore rune store, and the inventory of yd*
+    localStorage keys with their naming rule. Load when adding or renaming a
+    stored value, changing what survives a reset or a reload, working on crash
+    recovery, or running /storage-audit.
 ---
 
 # Persistence
 
-There is no backend. Three mechanisms, all best-effort — every one degrades
-silently so a locked-down browser still runs the app.
+There is no backend. Three mechanisms, all best-effort: each fails silently, so
+a locked-down browser still runs the app. What crash recovery does for the user
+is in `docs/features/crash-recovery.md`.
 
-## Storage key convention
+## Keys
 
-The rule (the regex) lives in `CLAUDE.md`; it covers `localStorage` and
-`sessionStorage` alike.
+The rule (the regex) is in `CLAUDE.md`, for `localStorage` and `sessionStorage`
+alike. Valid: `ydWelcomed`, `ydBlurOn`. Invalid: `theme`, `youdemo_welcomed`,
+`yd_theme`, `ydtheme`. `/storage-audit` audits and fixes violations.
 
-Valid: `ydWelcomed`, `ydBlurOn`, `ydWebcamDeviceId`.
-Invalid: `theme`, `youdemo_welcomed`, `yd_theme`, `ydtheme`.
+| Key                | Written by              | Value                           |
+| ------------------ | ----------------------- | ------------------------------- |
+| `ydWelcomed`       | `+page.svelte`          | `'true'` once a take starts     |
+| `ydMicMuted`       | `+page.svelte`          | `'true'` or `'false'`           |
+| `ydCamEnabled`     | `+page.svelte`          | `'true'` or `'false'`           |
+| `ydBlurOn`         | `+page.svelte`          | `'true'` or `'false'`           |
+| `ydBlurIntensity`  | `+page.svelte`          | `'light'`, `'default'`, `'heavy'` |
+| `ydWebcamDeviceId` | `deviceStore.svelte.ts` | a device id                     |
+| `ydMicDeviceId`    | `deviceStore.svelte.ts` | a device id                     |
 
-`/storage-audit` (`.claude/commands/storage-audit.md`) audits and fixes violations.
+All of them survive a full reset: that is why they are stored (`app-shell`).
+Every read and write is wrapped in a try/catch or a
+`typeof localStorage === 'undefined'` guard, because `localStorage` throws in
+some privacy modes. Follow the pattern.
 
-## Key inventory
+## deviceStore
 
-| Key                | Written by                            | Value                          |
-| ------------------ | ------------------------------------- | ------------------------------ |
-| `ydWelcomed`       | `+page.svelte`                        | `'true'` once a take starts    |
-| `ydMicMuted`       | `+page.svelte`                        | `'true'` \| `'false'`          |
-| `ydCamEnabled`     | `+page.svelte`                        | `'true'` \| `'false'`          |
-| `ydBlurOn`         | `+page.svelte`                        | `'true'` \| `'false'`          |
-| `ydBlurIntensity`  | `+page.svelte`                        | `'light'` \| `'default'` \| `'heavy'` |
-| `ydWebcamDeviceId` | `deviceStore.svelte.ts`               | device id                      |
-| `ydMicDeviceId`    | `deviceStore.svelte.ts`               | device id                      |
+`src/lib/deviceStore.svelte.ts` holds **only the chosen device ids**,
+`webcamDeviceId` and `micDeviceId` (`string | null`), as module-level `$state`
+behind getters and setters, so an assignment persists. `MicControl` and
+`CamControl` read and write it (`capture-screens`); `+page.svelte` reads it to
+open streams.
 
-Everything here survives a **full reset** — that's the point of persisting it. See
-the reset contract in `app-shell`.
+**It doesn't hold `micMuted` or `camEnabled`.** Those, and `blurOn` and
+`blurIntensity`, are `$state` in `+page.svelte`, persisted by an `$effect`:
+that is where to add another setting.
 
-Every read and write is wrapped (try/catch, or a `typeof localStorage ===
-'undefined'` guard). Follow that pattern; `localStorage` throws in some privacy
-modes.
+## Crash recovery
 
-## deviceStore (`src/lib/deviceStore.svelte.ts`)
-
-A Svelte 5 rune store holding **only the selected device ids**:
-
-```ts
-deviceStore.webcamDeviceId  // string | null, persisted to ydWebcamDeviceId
-deviceStore.micDeviceId     // string | null, persisted to ydMicDeviceId
-```
-
-Implemented as module-level `$state` behind getters/setters, so assignment
-persists automatically. Read and written by `MicControl` / `CamControl` (see
-`capture-screens`) and read by `+page.svelte` when acquiring streams.
-
-**It does not hold `micMuted` or `camEnabled`.** Those, plus `blurOn` and
-`blurIntensity`, are `$state` in `+page.svelte` persisted by an `$effect` — that
-is where to look or add to.
-
-## Crash recovery (`src/lib/crashStore.ts`)
-
-Persists **every captured take** to the origin-private file system so a whole
-recording — not just the last take — survives a tab/renderer crash or an
-accidental reload. One file per take, `crash-recording-<index>.webm`, contiguous
-indices from 0.
+`src/lib/crashStore.ts` keeps one OPFS file per take,
+`crash-recording-<index>.webm`, with contiguous indices from 0.
 
 ```ts
-saveSegment(index, blob)  // write one take
-loadSegments()            // read contiguous files back in order as Blob[]
-clear()                   // remove all take files
+saveSegment(index, blob); // write one take
+loadSegments(); // read the contiguous files back, in order, as Blob[]
+clear(); // remove every take file
 ```
 
-`loadSegments()` stops at the first missing **or zero-byte** file, so a
-half-written trailing take is dropped rather than corrupting the recovery.
-`clear()` likewise walks until a removal fails.
+- `loadSegments()` stops at the first missing **or empty** file; `clear()`
+  walks until a removal fails.
+- Every call is wrapped and returns a safe empty value. Never let a storage
+  failure reach the user.
 
-Every call is try/catch-wrapped and returns a safe empty value. If OPFS is
-unavailable or quota is exceeded, crash protection is skipped and the app works
-normally — never let a storage failure surface to the user.
-
-### Why per-take files
-
-Rather than eagerly maintaining one combined file. Each Stop writes only the new
-take, and a take already on disk is never rewritten, so a crash mid-write can
-only lose the take being written. Takes are joined **once**, as the Editor opens
-(its `joining` phase) — a lossless packet copy, see `video-export`.
-
-### Wiring in `+page.svelte`
-
-| Moment                              | Call                                        |
-| ----------------------------------- | ------------------------------------------- |
+| Moment in `+page.svelte`                      | Call                                          |
+| --------------------------------------------- | --------------------------------------------- |
 | Stop (`stopRecording`), or the share ending mid-take | `saveSegment(takes.length - 1, take.blob)` |
-| Browser check passes                | `loadSegments()` → if any, jump to Editor   |
-| The error screen opens              | `loadSegments()` → "Your recording is safe" |
-| Full reset (`resetToSetup`)         | `clear()`                                   |
+| The browser check passes                      | `loadSegments()`; if any, open the Editor     |
+| The error screen opens                        | `loadSegments()`, for "Your recording is safe" |
+| Full reset (`resetToSetup`)                   | `clear()`                                     |
 
-Recovery skips setup entirely: recovered takes become `takes` (each timed with
-Mediabunny, `takeDuration`) and the Editor joins them if there's more than one.
-**Export does not clear the store**: the takes and cuts stay until Discard or
-New recording (a full reset), the only times recovery is no longer wanted.
-
-`tests/crashStore.spec.ts` covers this module.
+Recovered takes become `takes`, each timed with Mediabunny (`takeDuration`), and
+the Editor joins them if there is more than one. `src/tests/crashStore.spec.ts`
+covers the module.

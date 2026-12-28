@@ -2,6 +2,7 @@
     import { Button } from '$lib/components/ui/button/index.js';
 
     import type { BlurIntensity } from '$lib/blurProcessor.js';
+    import { m } from '$lib/paraglide/messages.js';
 
     import DockBand from './DockBand.svelte';
 
@@ -64,7 +65,9 @@
                             stroke-linecap="round"
                             stroke-dasharray={CIRC}
                             stroke-dashoffset={drained(count - 1)}
-                            style="--from: {drained(count)}; --to: {drained(count - 1)}"
+                            style="--from: {drained(count)}; --to: {drained(
+                                count - 1
+                            )}"
                         />
                     {/key}
                 {/if}
@@ -77,13 +80,17 @@
                     stroke-width="1.5"
                 />
             </svg>
-            <span class="relative text-[88px] leading-none font-extrabold">{count}</span>
+            <span class="relative text-[88px] leading-none font-extrabold"
+                >{count}</span
+            >
         </div>
-        <h1 class="text-screen text-balance">Recording starts in {count}</h1>
+        <h1 class="text-screen text-balance">{m.countdown_title({ count })}</h1>
         <p class="text-lead text-yd-muted">
-            Switch to what you want to show. Come back to this tab to stop.
+            {m.countdown_description()}
         </p>
-        <Button variant="ghost" onclick={oncancel}>Cancel</Button>
+        <Button variant="ghost" onclick={oncancel}
+            >{m.countdown_cancel()}</Button
+        >
     </section>
 
     <DockBand {micMuted} {camEnabled} {blurOn} {blurIntensity} locked />

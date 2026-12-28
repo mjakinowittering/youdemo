@@ -5,6 +5,7 @@
     import MenuOptions from '$lib/components/MenuOptions.svelte';
 
     import { deviceStore } from '$lib/deviceStore.svelte.js';
+    import { m } from '$lib/paraglide/messages.js';
 
     import DockControl from './DockControl.svelte';
 
@@ -18,7 +19,8 @@
     let camDevices = $state<MediaDeviceInfo[]>([]);
 
     let camLabel = $derived(
-        camDevices.find((d) => d.deviceId === deviceStore.webcamDeviceId)?.label || 'Default camera'
+        camDevices.find((d) => d.deviceId === deviceStore.webcamDeviceId)
+            ?.label || m.cam_default_hint()
     );
 
     onMount(async () => {
@@ -33,20 +35,23 @@
 
 <DockControl
     icon={camEnabled ? Video01Icon : VideoOffIcon}
-    label={camEnabled ? 'Camera' : 'Camera off'}
+    label={camEnabled ? m.cam_on_label() : m.cam_off_label()}
     tone={camEnabled ? 'plain' : 'off'}
-    action={camEnabled ? 'Disable camera' : 'Enable camera'}
-    menuLabel="Select camera"
+    action={camEnabled ? m.cam_disable() : m.cam_enable()}
+    menuLabel={m.cam_menu_label()}
     tooltip={camLabel}
     {disabled}
     ontoggle={() => (camEnabled = !camEnabled)}
 >
     {#snippet menu()}
         <MenuOptions
-            options={camDevices.map((d) => ({ value: d.deviceId, label: d.label || 'Camera' }))}
+            options={camDevices.map((d) => ({
+                value: d.deviceId,
+                label: d.label || m.cam_unnamed_label()
+            }))}
             value={deviceStore.webcamDeviceId ?? undefined}
             onselect={(id) => (deviceStore.webcamDeviceId = id)}
-            empty="No cameras found"
+            empty={m.cam_none_label()}
         />
     {/snippet}
 </DockControl>

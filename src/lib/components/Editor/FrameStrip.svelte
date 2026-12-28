@@ -5,6 +5,7 @@
     import { Button } from '$lib/components/ui/button/index.js';
 
     import type { StripItem } from '$lib/editorMath.js';
+    import { m } from '$lib/paraglide/messages.js';
     import { cn } from '$lib/utils.js';
 
     interface Props {
@@ -38,7 +39,9 @@
         const handler = (e: WheelEvent) => {
             if (!onpan) return;
             e.preventDefault();
-            onpan(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
+            onpan(
+                Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+            );
         };
         node.addEventListener('wheel', handler, { passive: false });
         return () => node.removeEventListener('wheel', handler);
@@ -61,7 +64,7 @@
                     size="icon-sm"
                     class="absolute -top-5.5 left-1/2 -translate-x-1/2"
                     {disabled}
-                    aria-label="Restore cut, {item.seconds} seconds"
+                    aria-label={m.strip_restore_cut({ seconds: item.seconds })}
                     onclick={() => onrestore(item.cut)}
                 >
                     <Icon icon={UndoIcon} size={16} />
@@ -76,12 +79,13 @@
                     item.thumb
                         ? 'border-yd-ink bg-yd-card'
                         : 'animate-skeleton border-yd-rule bg-yd-rule motion-reduce:animate-none',
-                    item.current && 'z-1 outline-3 outline-offset-2 outline-yd-accent',
+                    item.current &&
+                        'z-1 outline-3 outline-offset-2 outline-yd-accent',
                     item.marked && 'border-yd-danger'
                 )}
                 {disabled}
                 aria-pressed={item.marked}
-                aria-label="Frame {item.cell}"
+                aria-label={m.strip_frame_label({ cell: item.cell })}
                 onclick={() => onframeclick(item.cell)}
             >
                 {#if item.thumb}
@@ -94,7 +98,8 @@
                     />
                 {/if}
                 {#if item.marked}
-                    <span class="absolute inset-0 bg-yd-danger-tint opacity-72"></span>
+                    <span class="absolute inset-0 bg-yd-danger-tint opacity-72"
+                    ></span>
                 {/if}
             </button>
         {/if}

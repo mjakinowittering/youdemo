@@ -51,10 +51,14 @@
                         data-section="dialog"
                         class="flex w-120 max-w-[calc(100%-48px)] flex-col gap-[18px] rounded-panel border-[1.5px] border-solid border-yd-ink bg-yd-card p-7 text-yd-ink shadow-panel contain-none! outline-none"
                     >
-                        <AlertDialogPrimitive.Title level={2} class="text-dialog"
+                        <AlertDialogPrimitive.Title
+                            level={2}
+                            class="text-dialog"
                             >{title}</AlertDialogPrimitive.Title
                         >
-                        <AlertDialogPrimitive.Description class="text-body text-yd-muted">
+                        <AlertDialogPrimitive.Description
+                            class="text-body text-yd-muted"
+                        >
                             {body}
                         </AlertDialogPrimitive.Description>
                         {#if details}
@@ -62,15 +66,23 @@
                                 class="my-4 grid grid-cols-[auto_1fr] gap-x-[18px] gap-y-1.5 rounded-notice border-[1.5px] border-solid border-yd-ink bg-yd-base px-4 py-3.5"
                             >
                                 {#each details as { label, value } (label)}
-                                    <dt class="text-meta text-yd-muted uppercase">{label}</dt>
-                                    <dd class="text-button font-semibold wrap-anywhere text-yd-ink">
+                                    <dt
+                                        class="text-meta text-yd-muted uppercase"
+                                    >
+                                        {label}
+                                    </dt>
+                                    <dd
+                                        class="text-button font-semibold wrap-anywhere text-yd-ink"
+                                    >
                                         {value}
                                     </dd>
                                 {/each}
                             </dl>
                         {/if}
                         <div class="flex items-center justify-end gap-3.5">
-                            <AlertDialog.Cancel variant="ghost">{cancelLabel}</AlertDialog.Cancel>
+                            <AlertDialog.Cancel variant="ghost"
+                                >{cancelLabel}</AlertDialog.Cancel
+                            >
                             <AlertDialog.Action
                                 variant={tone}
                                 onclick={() => {
@@ -79,7 +91,9 @@
                                     onconfirm();
                                 }}
                             >
-                                {#if confirmIcon}<Icon icon={confirmIcon} />{/if}{confirmLabel}
+                                {#if confirmIcon}<Icon
+                                        icon={confirmIcon}
+                                    />{/if}{confirmLabel}
                             </AlertDialog.Action>
                         </div>
                     </div>

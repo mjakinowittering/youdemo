@@ -4,6 +4,7 @@
     import MenuOptions from '$lib/components/MenuOptions.svelte';
 
     import type { BlurIntensity } from '$lib/blurProcessor.js';
+    import { m } from '$lib/paraglide/messages.js';
 
     import DockControl from './DockControl.svelte';
 
@@ -20,26 +21,30 @@
     }: Props = $props();
 
     const intensities: { value: BlurIntensity; label: string }[] = [
-        { value: 'light', label: 'Light' },
-        { value: 'default', label: 'Default' },
-        { value: 'heavy', label: 'Heavy' }
+        { value: 'light', label: m.blur_intensity_light() },
+        { value: 'default', label: m.blur_intensity_default() },
+        { value: 'heavy', label: m.blur_intensity_heavy() }
     ];
 
     let tooltip = $derived(
         !blurOn
-            ? 'Background blur off'
+            ? m.blur_off_hint()
             : intensity === 'default'
-              ? 'Background blur'
-              : `Background blur — ${intensities.find((i) => i.value === intensity)?.label}`
+              ? m.blur_on_hint()
+              : m.blur_intensity_hint({
+                    intensity:
+                        intensities.find((i) => i.value === intensity)?.label ??
+                        ''
+                })
     );
 </script>
 
 <DockControl
     icon={blurOn ? BlurIcon : UserIcon}
-    label={blurOn ? 'Blur on' : 'Blur off'}
+    label={blurOn ? m.blur_on_label() : m.blur_off_label()}
     tone={blurOn ? 'on' : 'plain'}
-    action={blurOn ? 'Disable background blur' : 'Enable background blur'}
-    menuLabel="Select blur intensity"
+    action={blurOn ? m.blur_disable() : m.blur_enable()}
+    menuLabel={m.blur_menu_label()}
     {tooltip}
     {disabled}
     ontoggle={() => (blurOn = !blurOn)}

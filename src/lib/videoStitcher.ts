@@ -72,7 +72,9 @@ const YIELD_FRAMES = 30;
  * promise is only a microtask, which never lets the page paint.
  */
 function yieldToBrowser(): Promise<void> {
-    const { scheduler } = globalThis as { scheduler?: { yield?: () => Promise<void> } };
+    const { scheduler } = globalThis as {
+        scheduler?: { yield?: () => Promise<void> };
+    };
     if (scheduler?.yield) return scheduler.yield();
     return new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -93,7 +95,10 @@ interface Source extends Tracks {
 }
 
 async function tracks(blob: Blob): Promise<Tracks> {
-    const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
+    const input = new Input({
+        source: new BlobSource(blob),
+        formats: ALL_FORMATS
+    });
     const video = await input.getPrimaryVideoTrack();
     if (!video) throw new Error('Recording has no video track');
     const audio = await input.getPrimaryAudioTrack();
@@ -123,7 +128,9 @@ async function metadata(
 ): Promise<PacketMeta[]> {
     const out: PacketMeta[] = [];
     const sink = new EncodedPacketSink(track);
-    for await (const p of sink.packets(undefined, undefined, { metadataOnly: true })) {
+    for await (const p of sink.packets(undefined, undefined, {
+        metadataOnly: true
+    })) {
         out.push({ ts: p.timestamp, dur: p.duration, key: p.type === 'key' });
         if (duration > 0) report(p.timestamp / duration);
         if (out.length % YIELD_PACKETS === 0) await yieldToBrowser();
@@ -143,7 +150,9 @@ async function scan(t: Tracks, report: Report): Promise<Source> {
         report
     );
     const video = await metadata(t.video, t.duration, part.video);
-    const audio = t.audio ? await metadata(t.audio, t.duration, part.audio) : [];
+    const audio = t.audio
+        ? await metadata(t.audio, t.duration, part.audio)
+        : [];
     return { ...t, packets: { video, audio } };
 }
 
@@ -183,7 +192,9 @@ async function reencode(
         keyFrameInterval: SAMPLE_INTERVAL
     });
     output.addVideoTrack(videoOut);
-    const audioOut = source.audio ? new EncodedAudioPacketSource(source.audio.codec!) : null;
+    const audioOut = source.audio
+        ? new EncodedAudioPacketSource(source.audio.codec!)
+        : null;
     if (audioOut) output.addAudioTrack(audioOut);
     await output.start();
 
@@ -192,7 +203,9 @@ async function reencode(
         let meta: EncodedAudioChunkMetadata | undefined = {
             decoderConfig: (await source.audio.getDecoderConfig()) ?? undefined
         };
-        for await (const packet of new EncodedPacketSink(source.audio).packets()) {
+        for await (const packet of new EncodedPacketSink(
+            source.audio
+        ).packets()) {
             await audioOut.add(packet, meta);
             meta = undefined;
         }
@@ -200,7 +213,10 @@ async function reencode(
 
     const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext('2d', { alpha: false })!;
-    const scale = Math.min(width / source.video.displayWidth, height / source.video.displayHeight);
+    const scale = Math.min(
+        width / source.video.displayWidth,
+        height / source.video.displayHeight
+    );
     const w = source.video.displayWidth * scale;
     const h = source.video.displayHeight * scale;
     // The scan counted the frames exactly
@@ -233,7 +249,10 @@ async function reencode(
 async function normalise(sources: Source[], report: Report): Promise<Source[]> {
     const { displayWidth, displayHeight } = sources[0].video;
     const per = stagedProgress(
-        sources.map((s, i): [string, number] => [String(i), s.packets.video.length + 1]),
+        sources.map((s, i): [string, number] => [
+            String(i),
+            s.packets.video.length + 1
+        ]),
         report
     );
     const out: Source[] = [];
@@ -245,7 +264,12 @@ async function normalise(sources: Source[], report: Report): Promise<Source[]> {
             ],
             per[String(i)]
         );
-        const blob = await reencode(source, displayWidth, displayHeight, take.encode);
+        const blob = await reencode(
+            source,
+            displayWidth,
+            displayHeight,
+            take.encode
+        );
         out.push(await open(blob, take.read));
     }
     return out;
@@ -262,12 +286,19 @@ async function prepare(
     const all = await Promise.all(blobs.map(tracks));
     const differ = new Set(all.map((t) => t.config)).size > 1;
     let done = 0;
-    let steps = stagedProgress(differ ? REENCODE_STEPS : COPY_STEPS, (f, step) => {
-        done = f;
-        onProgress(f, step);
-    });
+    let steps = stagedProgress(
+        differ ? REENCODE_STEPS : COPY_STEPS,
+        (f, step) => {
+            done = f;
+            onProgress(f, step);
+        }
+    );
     let sources = await scanAll(all, steps.reading);
-    if (needsNormalising(sources.map((s) => ({ ...s.packets, config: s.config })))) {
+    if (
+        needsNormalising(
+            sources.map((s) => ({ ...s.packets, config: s.config }))
+        )
+    ) {
         if (!differ) {
             // Too few keyframes only shows in the scan: lay out the rest again
             const from = done;
@@ -307,7 +338,9 @@ async function write(
     const videoOut = new EncodedVideoPacketSource(first.video.codec!);
     output.addVideoTrack(videoOut);
     const audioOut =
-        first.audio && plan.audio.length ? new EncodedAudioPacketSource(first.audio.codec!) : null;
+        first.audio && plan.audio.length
+            ? new EncodedAudioPacketSource(first.audio.codec!)
+            : null;
     if (audioOut) output.addAudioTrack(audioOut);
     await output.start();
 
@@ -358,7 +391,10 @@ async function write(
 }
 
 /** Join recorded takes into one WebM, back to back. One take is returned as is. */
-export async function stitchSegments(blobs: Blob[], onProgress?: ExportProgress): Promise<Blob> {
+export async function stitchSegments(
+    blobs: Blob[],
+    onProgress?: ExportProgress
+): Promise<Blob> {
     if (blobs.length <= 1) return blobs[0];
     const { sources, steps } = await prepare(blobs, onProgress);
     return write(sources, joinPlan(sources.map((s) => s.packets)), steps);
@@ -387,7 +423,10 @@ export async function renderEditedVideo(
 
 /** A take's length in seconds, read from its WebM (crash recovery has no clock). */
 export async function takeDuration(blob: Blob): Promise<number> {
-    const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
+    const input = new Input({
+        source: new BlobSource(blob),
+        formats: ALL_FORMATS
+    });
     try {
         return await input.computeDuration();
     } finally {

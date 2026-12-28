@@ -28,7 +28,11 @@ export const MAX_MARGIN_FRAC = 0.12;
  * `MAX_MARGIN_FRAC` of the frame is not cropped, so an all-black frame (or a
  * dark app) is left whole.
  */
-export function blackMargins(data: Uint8ClampedArray, width: number, height: number): Margins {
+export function blackMargins(
+    data: Uint8ClampedArray,
+    width: number,
+    height: number
+): Margins {
     const dark = (x: number, y: number) => {
         const i = (y * width + x) * 4;
         return data[i] <= DARK && data[i + 1] <= DARK && data[i + 2] <= DARK;

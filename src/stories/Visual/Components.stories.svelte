@@ -13,7 +13,10 @@
         VideoReplayIcon
     } from '@hugeicons/core-free-icons';
     import { defineMeta } from '@storybook/addon-svelte-csf';
-    import { DropdownMenu as DropdownMenuPrimitive, Tooltip as TooltipPrimitive } from 'bits-ui';
+    import {
+        DropdownMenu as DropdownMenuPrimitive,
+        Tooltip as TooltipPrimitive
+    } from 'bits-ui';
 
     import AppHeader from '$lib/components/AppHeader.svelte';
     import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
@@ -51,7 +54,9 @@
 <Story name="AppHeader">
     {#snippet template()}
         <Sheet>
-            <div class="w-full overflow-hidden rounded-control border-[1.5px] border-yd-ink">
+            <div
+                class="w-full overflow-hidden rounded-control border-[1.5px] border-yd-ink"
+            >
                 <AppHeader />
             </div>
         </Sheet>
@@ -64,12 +69,24 @@
             <Button variant="primary" size="lg">
                 <Icon icon={ComputerScreenShareIcon} />Choose what to share
             </Button>
-            <Button variant="ghost"><Icon icon={RecordIcon} />Record another take</Button>
-            <Button variant="danger"><Icon icon={StopIcon} />Stop recording</Button>
-            <Button variant="danger-ghost"><Icon icon={Delete02Icon} />Discard</Button>
-            <Button variant="ghost" size="icon" aria-label="Redo"><Icon icon={RedoIcon} /></Button>
-            <Button variant="ghost" disabled><Icon icon={Download04Icon} />Export</Button>
-            <Button variant="link"><Icon icon={ArrowLeft01Icon} size={18} />Back to review</Button>
+            <Button variant="ghost"
+                ><Icon icon={RecordIcon} />Record another take</Button
+            >
+            <Button variant="danger"
+                ><Icon icon={StopIcon} />Stop recording</Button
+            >
+            <Button variant="danger-ghost"
+                ><Icon icon={Delete02Icon} />Discard</Button
+            >
+            <Button variant="ghost" size="icon" aria-label="Redo"
+                ><Icon icon={RedoIcon} /></Button
+            >
+            <Button variant="ghost" disabled
+                ><Icon icon={Download04Icon} />Export</Button
+            >
+            <Button variant="link"
+                ><Icon icon={ArrowLeft01Icon} size={18} />Back to review</Button
+            >
         </Sheet>
     {/snippet}
 </Story>
@@ -81,7 +98,9 @@
             <Pill variant="sand">Browser check</Pill>
             <Pill variant="on">Available</Pill>
             <Pill variant="off">Not available</Pill>
-            <Pill variant="rec">REC<span class="tracking-normal">01:12</span></Pill>
+            <Pill variant="rec"
+                >REC<span class="tracking-normal">01:12</span></Pill
+            >
             <Pill><Icon icon={Move01Icon} size={14} />Drag to move</Pill>
         </Sheet>
     {/snippet}
@@ -151,10 +170,18 @@
 <Story name="Notice">
     {#snippet template()}
         <Sheet>
-            <Notice icon={CheckmarkCircle02Icon} class="w-170" ondismiss={() => {}}>
+            <Notice
+                icon={CheckmarkCircle02Icon}
+                class="w-170"
+                ondismiss={() => {}}
+            >
                 <b>Exported.</b> Saved youdemo-2026-10-09-201512.webm to your downloads.
             </Notice>
-            <Notice icon={SecurityCheckIcon} title="Your recording is safe" class="w-170">
+            <Notice
+                icon={SecurityCheckIcon}
+                title="Your recording is safe"
+                class="w-170"
+            >
                 Every take is saved in this browser as you record.
             </Notice>
         </Sheet>
@@ -190,7 +217,9 @@
 <Story name="Breadcrumb">
     {#snippet template()}
         <Sheet>
-            <div class="w-full overflow-hidden rounded-control border-[1.5px] border-yd-ink">
+            <div
+                class="w-full overflow-hidden rounded-control border-[1.5px] border-yd-ink"
+            >
                 <EditorBreadcrumb onback={() => {}} onnewrecording={() => {}} />
             </div>
         </Sheet>
@@ -221,7 +250,10 @@
                     details={[
                         { label: 'Length', value: '01:18' },
                         { label: 'Cuts', value: '1' },
-                        { label: 'File', value: 'youdemo-2026-10-09-201512.webm' }
+                        {
+                            label: 'File',
+                            value: 'youdemo-2026-10-09-201512.webm'
+                        }
                     ]}
                     cancelLabel="Cancel"
                     confirmLabel="Export"
@@ -310,7 +342,13 @@
             <div
                 class="relative h-50 w-105 rounded-control border-[1.5px] border-yd-ink bg-yd-card"
             >
-                <WebcamBubble position="tr" size={64} inset={6} enlargedSize={146} enlarged />
+                <WebcamBubble
+                    position="tr"
+                    size={64}
+                    inset={6}
+                    enlargedSize={146}
+                    enlarged
+                />
             </div>
             <WebcamBubbleFace size={224} hint />
         </Sheet>

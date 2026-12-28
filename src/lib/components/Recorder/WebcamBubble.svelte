@@ -15,6 +15,7 @@
         type BubblePosition,
         type FrameSize
     } from '$lib/bubbleGeometry.js';
+    import { m } from '$lib/paraglide/messages.js';
 
     import WebcamBubbleFace from './WebcamBubbleFace.svelte';
 
@@ -51,7 +52,12 @@
     }: Props = $props();
 
     // Measured: this overlay fills the frame's padding box; its parent is the frame.
-    let frame = $state<FrameSize>({ innerW: 0, innerH: 0, outerW: 0, outerH: 0 });
+    let frame = $state<FrameSize>({
+        innerW: 0,
+        innerH: 0,
+        outerW: 0,
+        outerH: 0
+    });
     // The bubble and its hint, as laid out
     let groupW = $state(0);
     let groupH = $state(0);
@@ -74,7 +80,9 @@
     let focused = $state(false);
     // Back to scale while dragging, so where it lands is where it records
     let grown = $derived(
-        enlargedSize !== undefined && (enlarged || hovered || focused) && !dragging
+        enlargedSize !== undefined &&
+            (enlarged || hovered || focused) &&
+            !dragging
     );
 
     function spot(pos: BubblePosition) {
@@ -150,8 +158,14 @@
         if (!dragging || !overlay) return;
         moved = true;
         const rect = overlay.getBoundingClientRect();
-        dragX = Math.max(0, Math.min(frame.innerW - groupW, e.clientX - rect.left - grabX));
-        dragY = Math.max(0, Math.min(frame.innerH - groupH, e.clientY - rect.top - grabY));
+        dragX = Math.max(
+            0,
+            Math.min(frame.innerW - groupW, e.clientX - rect.left - grabX)
+        );
+        dragY = Math.max(
+            0,
+            Math.min(frame.innerH - groupH, e.clientY - rect.top - grabY)
+        );
     }
 
     function onpointerup(e: PointerEvent) {
@@ -164,7 +178,8 @@
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
         const s = spot(position);
-        hovered = x >= s.x && x <= s.x + groupW && y >= s.y && y <= s.y + groupH;
+        hovered =
+            x >= s.x && x <= s.x + groupW && y >= s.y && y <= s.y + groupH;
     }
 
     function onkeydown(e: KeyboardEvent) {
@@ -201,7 +216,7 @@
         role="button"
         aria-roledescription="draggable"
         tabindex="0"
-        aria-label="Camera preview. Drag or use the arrow keys to move."
+        aria-label={m.bubble_label()}
         {onpointerdown}
         {onpointermove}
         {onpointerup}
@@ -220,7 +235,12 @@
         />
         {#if grown}
             <div class="pointer-events-none absolute {pillPlaces[position]}">
-                <Pill><Icon icon={ViewIcon} size={14} />Check your framing</Pill>
+                <Pill
+                    ><Icon
+                        icon={ViewIcon}
+                        size={14}
+                    />{m.bubble_framing_hint()}</Pill
+                >
             </div>
         {/if}
     </div>

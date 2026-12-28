@@ -4,6 +4,7 @@
     import Icon from '$lib/components/Icon.svelte';
 
     import { resolveSeekTarget, videoFit } from '$lib/editorMath.js';
+    import { m } from '$lib/paraglide/messages.js';
     import type { DeletedRange } from '$lib/types.js';
 
     interface Props {
@@ -32,7 +33,9 @@
     let showPauseIcon = $state(false);
     let boxWidth = $state(0);
     let boxHeight = $state(0);
-    const fit = $derived(videoFit(videoWidth, videoHeight, boxWidth, boxHeight));
+    const fit = $derived(
+        videoFit(videoWidth, videoHeight, boxWidth, boxHeight)
+    );
 
     function handleVideoClick() {
         if (!videoEl) return;
@@ -64,8 +67,13 @@
         if (jumpTo >= dur) {
             videoEl.pause();
             // Park just before the span that runs to the end.
-            const range = deletedRanges.find((r) => pos >= r.startTime && pos < r.endTime);
-            videoEl.currentTime = Math.max(0, (range?.startTime ?? pos) - 0.001);
+            const range = deletedRanges.find(
+                (r) => pos >= r.startTime && pos < r.endTime
+            );
+            videoEl.currentTime = Math.max(
+                0,
+                (range?.startTime ?? pos) - 0.001
+            );
             return;
         }
 
@@ -88,7 +96,10 @@
 <!-- Fills its VideoFrame; a click (or Enter/Space) plays or pauses. Covers the
      box when the shapes all but match, else letterboxes in ink -->
 <div
-    class={['absolute inset-0 cursor-pointer', fit === 'contain' && 'bg-yd-ink']}
+    class={[
+        'absolute inset-0 cursor-pointer',
+        fit === 'contain' && 'bg-yd-ink'
+    ]}
     bind:clientWidth={boxWidth}
     bind:clientHeight={boxHeight}
     onclick={handleVideoClick}
@@ -100,7 +111,7 @@
             handleVideoClick();
         }
     }}
-    aria-label="Toggle play/pause"
+    aria-label={m.player_toggle_label()}
 >
     <!-- svelte-ignore a11y_media_has_caption -->
     <video
@@ -111,11 +122,18 @@
         bind:duration
         bind:videoWidth
         bind:videoHeight
-        class={['size-full', fit === 'cover' ? 'object-cover' : 'object-contain']}
+        class={[
+            'size-full',
+            fit === 'cover' ? 'object-cover' : 'object-contain'
+        ]}
     ></video>
     {#if showPlayIcon || showPauseIcon}
-        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div class="animate-ping-once text-yd-ink motion-reduce:animate-none">
+        <div
+            class="pointer-events-none absolute inset-0 flex items-center justify-center"
+        >
+            <div
+                class="animate-ping-once text-yd-ink motion-reduce:animate-none"
+            >
                 <Icon icon={showPlayIcon ? PlayIcon : PauseIcon} size={96} />
             </div>
         </div>

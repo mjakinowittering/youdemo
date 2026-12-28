@@ -70,14 +70,23 @@ export function installFakeDisplay(
         }
     };
 
-    function paint(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+    function paint(
+        ctx: CanvasRenderingContext2D,
+        width: number,
+        height: number
+    ): void {
         const ms = performance.now() - origin;
         const code = Math.floor(ms / codeMs) & 0xffff;
         ctx.fillStyle = '#404040';
         ctx.fillRect(0, 0, width, height);
         // A sweeping bar, so motion is obvious to a human looking at a failure.
         ctx.fillStyle = '#6366f1';
-        ctx.fillRect(((ms / 4) % (width * 0.6)) | 0, height * 0.3, 40, height * 0.3);
+        ctx.fillRect(
+            ((ms / 4) % (width * 0.6)) | 0,
+            height * 0.3,
+            40,
+            height * 0.3
+        );
         const block = (barcode.width * width) / barcode.bits;
         const top = barcode.y * height - block / 2;
         for (let i = 0; i < barcode.bits; i++) {
@@ -92,7 +101,8 @@ export function installFakeDisplay(
 
     md.getDisplayMedia = async (constraints?: DisplayMediaStreamOptions) => {
         picks++;
-        if (opts.cancel) throw new DOMException('Permission denied', 'NotAllowedError');
+        if (opts.cancel)
+            throw new DOMException('Permission denied', 'NotAllowedError');
         const canvas = document.createElement('canvas');
         const [width, height] = opts.sizes?.[calls++ % opts.sizes.length] ?? [
             opts.width,
@@ -110,7 +120,10 @@ export function installFakeDisplay(
         const video = stream.getVideoTracks()[0];
         if (opts.windowMargins) {
             const settings = video.getSettings.bind(video);
-            video.getSettings = () => ({ ...settings(), displaySurface: 'window' });
+            video.getSettings = () => ({
+                ...settings(),
+                displaySurface: 'window'
+            });
         }
         video.addEventListener('ended', () => clearInterval(id));
         tracks.length = 0;
@@ -130,7 +143,10 @@ export function installFakeDisplay(
 
     md.getUserMedia = async (constraints?: MediaStreamConstraints) => {
         if (opts.noMic && constraints?.audio) {
-            throw new DOMException('Requested device not found', 'NotFoundError');
+            throw new DOMException(
+                'Requested device not found',
+                'NotFoundError'
+            );
         }
         return realGetUserMedia(constraints);
     };

@@ -92,13 +92,18 @@ export function keptRanges(
  * cell); its end is exact. Audio follows the same snapped ranges, so the
  * tracks stay in sync. A range with no keyframe before its end is dropped.
  */
-export function cutPlan(take: TrackPackets, deleted: DeletedRange[]): RemuxPlan {
+export function cutPlan(
+    take: TrackPackets,
+    deleted: DeletedRange[]
+): RemuxPlan {
     const plan: RemuxPlan = { video: [], audio: [], duration: 0 };
     const keys = take.video.filter((p) => p.key).map((p) => p.ts);
     let previousEnd = 0;
     for (const range of keptRanges(takeEnd(take), deleted)) {
         // Never reach back before the last range's end: that would repeat footage.
-        const candidates = keys.filter((k) => k >= previousEnd && k < range.end);
+        const candidates = keys.filter(
+            (k) => k >= previousEnd && k < range.end
+        );
         if (candidates.length === 0) continue;
         const start = candidates.reduce((best, k) =>
             Math.abs(k - range.start) < Math.abs(best - range.start) ? k : best
@@ -140,8 +145,12 @@ export function maxKeyframeLag(video: PacketMeta[]): number {
  * keyed every cell). Then every take is re-encoded once, so they all match.
  * `config` is any string that is equal exactly when two takes' settings are.
  */
-export function needsNormalising(takes: (TrackPackets & { config: string })[]): boolean {
+export function needsNormalising(
+    takes: (TrackPackets & { config: string })[]
+): boolean {
     return takes.some(
-        (t) => t.config !== takes[0].config || maxKeyframeLag(t.video) > 2 * SAMPLE_INTERVAL
+        (t) =>
+            t.config !== takes[0].config ||
+            maxKeyframeLag(t.video) > 2 * SAMPLE_INTERVAL
     );
 }

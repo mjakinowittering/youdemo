@@ -26,7 +26,10 @@ export function longestFreeze(file: Inspection): number {
             file.frames[i].code !== -1 &&
             file.frames[i].code === file.frames[runStart].code;
         if (!same) {
-            const end = i < file.frames.length ? file.frames[i].ts : file.frames[i - 1].ts;
+            const end =
+                i < file.frames.length
+                    ? file.frames[i].ts
+                    : file.frames[i - 1].ts;
             longest = Math.max(longest, end - file.frames[runStart].ts);
             runStart = i;
         }
@@ -59,7 +62,8 @@ function joinedFrames(takes: Inspection[]): { code: number; joined: number }[] {
     let offset = 0;
     for (const take of takes) {
         for (const f of take.frames) {
-            if (f.code !== -1) out.push({ code: f.code, joined: offset + f.ts });
+            if (f.code !== -1)
+                out.push({ code: f.code, joined: offset + f.ts });
         }
         offset += takeLength(take);
     }
@@ -68,7 +72,9 @@ function joinedFrames(takes: Inspection[]): { code: number; joined: number }[] {
 
 /** Longest time a frame of the file sits after its keyframe (see remuxPlan.ts). */
 export function maxKeyframeLag(file: Inspection): number {
-    return keyframeLag(file.packets.map((p) => ({ ts: p.ts, key: p.key, dur: 0 })));
+    return keyframeLag(
+        file.packets.map((p) => ({ ts: p.ts, key: p.key, dur: 0 }))
+    );
 }
 
 export interface ContentReport {
@@ -106,7 +112,8 @@ export function checkContent(
         for (const s of source) {
             if (
                 Math.abs(s.code - f.code) <= 3 &&
-                (!best || Math.abs(s.code - f.code) < Math.abs(best.code - f.code))
+                (!best ||
+                    Math.abs(s.code - f.code) < Math.abs(best.code - f.code))
             ) {
                 best = s;
             }
@@ -123,7 +130,10 @@ export function checkContent(
         const expected = (t: number) =>
             endCut && t >= kept
                 ? endCut.startTime
-                : resolveSeekTarget(effectiveToRawTime(t, deleted, joinedDuration), deleted);
+                : resolveSeekTarget(
+                      effectiveToRawTime(t, deleted, joinedDuration),
+                      deleted
+                  );
         // Each kept stretch starts on the keyframe nearest its cut, so the
         // stretches before a seam can run a few frames past where the edit puts
         // it. Looking further than one frame for the seam counts as error, so
@@ -137,7 +147,11 @@ export function checkContent(
         );
         maxError = Math.max(maxError, error);
         if (
-            deleted.some((d) => best.joined > d.startTime + edge && best.joined < d.endTime - edge)
+            deleted.some(
+                (d) =>
+                    best.joined > d.startTime + edge &&
+                    best.joined < d.endTime - edge
+            )
         ) {
             deletedShown++;
         }

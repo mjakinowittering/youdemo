@@ -4,6 +4,7 @@
     import Icon from '$lib/components/Icon.svelte';
     import Pill from '$lib/components/Pill.svelte';
 
+    import { m } from '$lib/paraglide/messages.js';
     import { srcObject } from '$lib/utils.js';
 
     interface Props {
@@ -16,7 +17,12 @@
         hint?: boolean;
     }
 
-    let { size, stream = null, loading = false, hint = false }: Props = $props();
+    let {
+        size,
+        stream = null,
+        loading = false,
+        hint = false
+    }: Props = $props();
 </script>
 
 <!-- The camera in a circle: 2px ink outline and a hard 4px 4px shadow -->
@@ -46,11 +52,11 @@
                     size={32}
                     class="animate-spin motion-reduce:animate-none"
                 />
-                <span class="sr-only">Loading background blur…</span>
+                <span class="sr-only">{m.bubble_blur_loading_label()}</span>
             </div>
         {/if}
     </div>
     {#if hint}
-        <Pill><Icon icon={Move01Icon} size={14} />Drag to move</Pill>
+        <Pill><Icon icon={Move01Icon} size={14} />{m.bubble_drag_hint()}</Pill>
     {/if}
 </div>

@@ -60,7 +60,9 @@ async function recordAndCount(app: App, testInfo: TestInfo) {
     return { total, repeated, outOfOrder, skipped };
 }
 
-test('a take shows each screen frame once, in order', async ({ app }, testInfo) => {
+test('a take shows each screen frame once, in order', async ({
+    app
+}, testInfo) => {
     const take = await recordAndCount(app, testInfo);
     // An unthrottled run keeps the screen's frame rate
     if (!THROTTLE) expect(take.total).toBeGreaterThan(SECONDS * 27);
@@ -71,10 +73,14 @@ test('a take shows each screen frame once, in order', async ({ app }, testInfo) 
 
 // Blur runs in a Worker of its own, so it costs the screen no frames. Without a
 // GPU (CI, headless) segmenting is slow, which may only slow the bubble.
-test('background blur leaves the screen its cadence', async ({ app }, testInfo) => {
+test('background blur leaves the screen its cadence', async ({
+    app
+}, testInfo) => {
     const { page } = app;
     await page.getByRole('button', { name: 'Enable background blur' }).click();
-    await expect(page.getByRole('button', { name: 'Disable background blur' })).toBeVisible();
+    await expect(
+        page.getByRole('button', { name: 'Disable background blur' })
+    ).toBeVisible();
     const take = await recordAndCount(app, testInfo);
     if (!THROTTLE) expect(take.total).toBeGreaterThan(SECONDS * 24);
     expect(take.repeated).toBe(0);
