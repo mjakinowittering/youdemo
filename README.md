@@ -178,16 +178,6 @@ Things that would make YouDemo even better, contributions welcome.
 
 ### Bugs
 
-#### Design
-
-- [ ] **Bring the Editor and Card stories to 0 pixels**: `npm run compare` fails
-      on 15 rows: every Editor screen's `timeline` section differs from its
-      board by 4 pixels, and `components/card` by 153 (0.08%). The old
-      `scripts/compare.mjs` allowed up to 0.1% and printed it as 0.00, so these
-      passed until lore's `scripts/compare.ts`, which fails on any pixel. Open
-      `.compare/<name>-side.png` for each, fix the story or the component, and
-      drive every row to 0
-
 #### Background blur
 
 - [ ] **Handle blur failing to load**: if `createBlurProcessor` rejects (WASM or

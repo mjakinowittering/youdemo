@@ -114,5 +114,5 @@ The build may differ from the boards only here:
 ## Re-exporting
 
 After editing a board's `.html` by hand, run
-`node scripts/compare.mjs --render-references` (or with a name filter) to
-re-export its `.png`.
+`npm run compare -- --render-references` (or with a name filter) to re-export
+its `.png`.
